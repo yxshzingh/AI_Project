@@ -29,6 +29,7 @@ class OllamaProvider(LLMProvider):
         num_ctx: int = 8192,
         timeout: float = 300.0,
         constrained: bool = True,
+        max_tokens: int = 1000,
     ) -> None:
         self.model = model
         self.host = host.rstrip("/")
@@ -37,6 +38,7 @@ class OllamaProvider(LLMProvider):
         self.num_ctx = num_ctx
         self.timeout = timeout
         self.constrained = constrained
+        self.max_tokens = max_tokens  # a constrained model can otherwise run on without end
 
     def describe(self) -> dict[str, Any]:
         return {
@@ -48,6 +50,7 @@ class OllamaProvider(LLMProvider):
             "temperature": self.temperature,
             "num_ctx": self.num_ctx,
             "constrained": self.constrained,
+            "max_tokens": self.max_tokens,
         }
 
     def is_available(self) -> bool:
@@ -74,7 +77,7 @@ class OllamaProvider(LLMProvider):
             "think": False,
             "format": self._format(request),
             "options": {"temperature": self.temperature, "seed": self.seed,
-                        "num_ctx": self.num_ctx},
+                        "num_ctx": self.num_ctx, "num_predict": self.max_tokens},
         }
         data = post_json(f"{self.host}/api/chat", body, self.timeout)
         text = (data.get("message") or {}).get("content", "")

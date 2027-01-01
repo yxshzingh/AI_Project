@@ -38,6 +38,12 @@ Docs: [counterfactual.md](counterfactual.md).
 Docs: [experiments.md](experiments.md), [api.md](api.md), [../web/README.md](../web/README.md),
 [../scripts/gpu_runbook.md](../scripts/gpu_runbook.md).
 
+## Added after the course project
+
+The course project ends at commit `4569327`. Everything after it is individual work in the
+[yxshzingh/AI_Project](https://github.com/yxshzingh/AI_Project) fork, listed change by change with
+its tests in [IMPROVEMENT_LOG.md](IMPROVEMENT_LOG.md).
+
 ## Milestones
 
 | Milestone (spec) | State |

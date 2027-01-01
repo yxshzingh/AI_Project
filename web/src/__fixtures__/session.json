@@ -25,7 +25,7 @@
     ],
     "weights": {}
    },
-   "timestamp": "2026-11-20T19:45:39.860579Z"
+   "timestamp": "2027-01-01T19:53:42.479962Z"
   },
   {
    "seq": 2,
@@ -62,7 +62,7 @@
      "analyst"
     ]
    },
-   "timestamp": "2026-11-20T19:45:39.860731Z"
+   "timestamp": "2027-01-01T19:53:42.480146Z"
   },
   {
    "seq": 3,
@@ -70,7 +70,7 @@
    "data": {
     "message": {
      "iteration": 1,
-     "message_id": "msg_ff3a13cc7c",
+     "message_id": "msg_fda253581f",
      "agent_id": "analyst",
      "tag": "INIT",
      "prediction": "Option A",
@@ -78,7 +78,7 @@
      "confidence": 0.8,
      "judgment": null,
      "in_reply_to": null,
-     "timestamp": "2026-11-20T19:45:39.861325Z",
+     "timestamp": "2027-01-01T19:53:42.480539Z",
      "metadata": {
       "claims": {
        "supports": "Option A",
@@ -90,7 +90,7 @@
      }
     }
    },
-   "timestamp": "2026-11-20T19:45:39.861391Z"
+   "timestamp": "2027-01-01T19:53:42.480605Z"
   },
   {
    "seq": 4,
@@ -100,19 +100,21 @@
     "ranking": [
      {
       "agent_id": "critic",
-      "score": 3.5,
+      "score": 5.5,
       "eligible": true,
       "reasons": [
        "has not posted yet (+3)",
+       "new messages since its last post (+2)",
        "critic answers INIT (+0.5)"
       ]
      },
      {
       "agent_id": "specialist",
-      "score": 3.0,
+      "score": 5.0,
       "eligible": true,
       "reasons": [
-       "has not posted yet (+3)"
+       "has not posted yet (+3)",
+       "new messages since its last post (+2)"
       ]
      },
      {
@@ -129,7 +131,7 @@
      "critic"
     ]
    },
-   "timestamp": "2026-11-20T19:45:39.861535Z"
+   "timestamp": "2027-01-01T19:53:42.480735Z"
   },
   {
    "seq": 5,
@@ -137,7 +139,7 @@
    "data": {
     "message": {
      "iteration": 2,
-     "message_id": "msg_6c3ec21aeb",
+     "message_id": "msg_2f24ffceee",
      "agent_id": "critic",
      "tag": "REFUTE",
      "prediction": "Option B",
@@ -148,8 +150,8 @@
       "explanation_agrees": false,
       "changed": false
      },
-     "in_reply_to": "msg_ff3a13cc7c",
-     "timestamp": "2026-11-20T19:45:39.861699Z",
+     "in_reply_to": "msg_fda253581f",
+     "timestamp": "2027-01-01T19:53:42.480890Z",
      "metadata": {
       "claims": {
        "supports": "Option B",
@@ -163,7 +165,7 @@
      }
     }
    },
-   "timestamp": "2026-11-20T19:45:39.861747Z"
+   "timestamp": "2027-01-01T19:53:42.480939Z"
   },
   {
    "seq": 6,
@@ -173,10 +175,11 @@
     "ranking": [
      {
       "agent_id": "specialist",
-      "score": 3.5,
+      "score": 5.5,
       "eligible": true,
       "reasons": [
        "has not posted yet (+3)",
+       "new messages since its last post (+2)",
        "specialist answers REFUTE (+0.5)"
       ]
      },
@@ -203,7 +206,7 @@
      "specialist"
     ]
    },
-   "timestamp": "2026-11-20T19:45:39.861864Z"
+   "timestamp": "2027-01-01T19:53:42.481051Z"
   },
   {
    "seq": 7,
@@ -211,7 +214,7 @@
    "data": {
     "message": {
      "iteration": 3,
-     "message_id": "msg_7143e68439",
+     "message_id": "msg_d9dc52c63a",
      "agent_id": "specialist",
      "tag": "RATIFY",
      "prediction": "Option B",
@@ -222,8 +225,8 @@
       "explanation_agrees": true,
       "changed": false
      },
-     "in_reply_to": "msg_6c3ec21aeb",
-     "timestamp": "2026-11-20T19:45:39.861992Z",
+     "in_reply_to": "msg_2f24ffceee",
+     "timestamp": "2027-01-01T19:53:42.481176Z",
      "metadata": {
       "claims": {
        "supports": "Option B",
@@ -237,7 +240,7 @@
      }
     }
    },
-   "timestamp": "2026-11-20T19:45:39.862031Z"
+   "timestamp": "2027-01-01T19:53:42.481212Z"
   },
   {
    "seq": 8,
@@ -276,7 +279,7 @@
      "analyst"
     ]
    },
-   "timestamp": "2026-11-20T19:45:39.862150Z"
+   "timestamp": "2027-01-01T19:53:42.485454Z"
   },
   {
    "seq": 9,
@@ -284,7 +287,7 @@
    "data": {
     "message": {
      "iteration": 4,
-     "message_id": "msg_cff03c26e4",
+     "message_id": "msg_d0f4c6774c",
      "agent_id": "analyst",
      "tag": "REJECT",
      "prediction": "Option A",
@@ -295,8 +298,8 @@
       "explanation_agrees": false,
       "changed": false
      },
-     "in_reply_to": "msg_7143e68439",
-     "timestamp": "2026-11-20T19:45:39.862279Z",
+     "in_reply_to": "msg_d9dc52c63a",
+     "timestamp": "2027-01-01T19:53:42.485733Z",
      "metadata": {
       "claims": {
        "supports": "Option A",
@@ -308,7 +311,7 @@
      }
     }
    },
-   "timestamp": "2026-11-20T19:45:39.862313Z"
+   "timestamp": "2027-01-01T19:53:42.485795Z"
   },
   {
    "seq": 10,
@@ -334,7 +337,7 @@
      }
     }
    },
-   "timestamp": "2026-11-20T19:45:39.862409Z"
+   "timestamp": "2027-01-01T19:53:42.485917Z"
   },
   {
    "seq": 11,
@@ -342,7 +345,7 @@
    "data": {
     "applied": true,
     "agent_id": "analyst",
-    "chosen_branch": "fixture-cf2",
+    "chosen_branch": "fixture-cf1",
     "credit": 0.6667,
     "lesson": "Options other agents ruled out in this session: Option A (by critic). Prefer Option B, which no one ruled out.",
     "proximity_before": 0.3333,
@@ -354,7 +357,7 @@
       "agent_id": "analyst",
       "target": {
        "iteration": 4,
-       "message_id": "msg_cff03c26e4",
+       "message_id": "msg_d0f4c6774c",
        "agent_id": "analyst",
        "tag": "REJECT",
        "prediction": "Option A",
@@ -365,8 +368,8 @@
         "explanation_agrees": false,
         "changed": false
        },
-       "in_reply_to": "msg_7143e68439",
-       "timestamp": "2026-11-20T19:45:39.862279Z",
+       "in_reply_to": "msg_d9dc52c63a",
+       "timestamp": "2027-01-01T19:53:42.485733Z",
        "metadata": {
         "claims": {
          "supports": "Option A",
@@ -378,7 +381,7 @@
        }
       },
       "candidate": {
-       "tag": "REJECT",
+       "tag": "REVISE",
        "prediction": "Option B",
        "explanation": "In hindsight: Option A was ruled out by critic later in the run, and Option B was not. My benefit estimate for Option B is 0.71.",
        "confidence": 0.8,
@@ -390,16 +393,16 @@
        "rationale": "Replace REJECT Option A at message 4 with Option B."
       },
       "lesson": "Options other agents ruled out in this session: Option A (by critic). Prefer Option B, which no one ruled out.",
-      "status": "DEADLOCK",
-      "final_prediction": null,
-      "proximity": 0.3333,
-      "credit": 0.0,
+      "status": "CONSENSUS",
+      "final_prediction": "Option B",
+      "proximity": 1.0,
+      "credit": 0.6667,
       "messages": [
        {
         "iteration": 4,
-        "message_id": "msg_464d72796f",
+        "message_id": "msg_e3b2b04026",
         "agent_id": "analyst",
-        "tag": "REJECT",
+        "tag": "REVISE",
         "prediction": "Option B",
         "explanation": "In hindsight: Option A was ruled out by critic later in the run, and Option B was not. My benefit estimate for Option B is 0.71.",
         "confidence": 0.8,
@@ -408,8 +411,8 @@
          "explanation_agrees": false,
          "changed": true
         },
-        "in_reply_to": "msg_7143e68439",
-        "timestamp": "2026-11-20T19:45:39.863328Z",
+        "in_reply_to": "msg_d9dc52c63a",
+        "timestamp": "2027-01-01T19:53:42.486724Z",
         "metadata": {
          "claims": {
           "supports": "Option B",
@@ -417,7 +420,59 @@
          },
          "rule": "hindsight",
          "counterfactual": true,
-         "replaces": "msg_cff03c26e4"
+         "replaces": "msg_d0f4c6774c"
+        }
+       },
+       {
+        "iteration": 5,
+        "message_id": "msg_2adf6dd15c",
+        "agent_id": "critic",
+        "tag": "RATIFY",
+        "prediction": "Option B",
+        "explanation": "I agree with analyst on Option B and its reasons. Option A is ruled out: the shared cache makes runs depend on request order, which violates constraint C3 (runs must be reproducible).",
+        "confidence": 0.8,
+        "judgment": {
+         "prediction_matches": true,
+         "explanation_agrees": true,
+         "changed": false
+        },
+        "in_reply_to": "msg_e3b2b04026",
+        "timestamp": "2027-01-01T19:53:42.487190Z",
+        "metadata": {
+         "claims": {
+          "supports": "Option B",
+          "objects": {
+           "Option A": "the shared cache makes runs depend on request order, which violates constraint C3 (runs must be reproducible)"
+          }
+         },
+         "rule": "ratify",
+         "role": "critic",
+         "provider": "deterministic-mock"
+        }
+       },
+       {
+        "iteration": 6,
+        "message_id": "msg_c50889f2af",
+        "agent_id": "analyst",
+        "tag": "RATIFY",
+        "prediction": "Option B",
+        "explanation": "I agree with critic on Option B and its reasons. My benefit estimate for Option B is 0.71.",
+        "confidence": 0.8,
+        "judgment": {
+         "prediction_matches": true,
+         "explanation_agrees": true,
+         "changed": false
+        },
+        "in_reply_to": "msg_2adf6dd15c",
+        "timestamp": "2027-01-01T19:53:42.487502Z",
+        "metadata": {
+         "claims": {
+          "supports": "Option B",
+          "objects": {}
+         },
+         "rule": "ratify",
+         "role": "analyst",
+         "provider": "deterministic-mock"
         }
        }
       ]
@@ -427,7 +482,7 @@
       "agent_id": "analyst",
       "target": {
        "iteration": 1,
-       "message_id": "msg_ff3a13cc7c",
+       "message_id": "msg_fda253581f",
        "agent_id": "analyst",
        "tag": "INIT",
        "prediction": "Option A",
@@ -435,7 +490,7 @@
        "confidence": 0.8,
        "judgment": null,
        "in_reply_to": null,
-       "timestamp": "2026-11-20T19:45:39.861325Z",
+       "timestamp": "2027-01-01T19:53:42.480539Z",
        "metadata": {
         "claims": {
          "supports": "Option A",
@@ -462,7 +517,7 @@
       "messages": [
        {
         "iteration": 1,
-        "message_id": "msg_c15f3f7674",
+        "message_id": "msg_8d9ed860fa",
         "agent_id": "analyst",
         "tag": "INIT",
         "prediction": "Option B",
@@ -470,7 +525,7 @@
         "confidence": 0.8,
         "judgment": null,
         "in_reply_to": null,
-        "timestamp": "2026-11-20T19:45:39.863938Z",
+        "timestamp": "2027-01-01T19:53:42.487890Z",
         "metadata": {
          "claims": {
           "supports": "Option B",
@@ -478,12 +533,12 @@
          },
          "rule": "hindsight",
          "counterfactual": true,
-         "replaces": "msg_ff3a13cc7c"
+         "replaces": "msg_fda253581f"
         }
        },
        {
         "iteration": 2,
-        "message_id": "msg_f6d29dc53f",
+        "message_id": "msg_4f56e06858",
         "agent_id": "critic",
         "tag": "RATIFY",
         "prediction": "Option B",
@@ -494,8 +549,8 @@
          "explanation_agrees": true,
          "changed": false
         },
-        "in_reply_to": "msg_c15f3f7674",
-        "timestamp": "2026-11-20T19:45:39.864256Z",
+        "in_reply_to": "msg_8d9ed860fa",
+        "timestamp": "2027-01-01T19:53:42.488195Z",
         "metadata": {
          "claims": {
           "supports": "Option B",
@@ -510,44 +565,19 @@
        },
        {
         "iteration": 3,
-        "message_id": "msg_f20b88ab96",
-        "agent_id": "analyst",
-        "tag": "RATIFY",
-        "prediction": "Option B",
-        "explanation": "I agree with critic on Option B and its reasons. My benefit estimate for Option B is 0.71.",
-        "confidence": 0.8,
-        "judgment": {
-         "prediction_matches": true,
-         "explanation_agrees": true,
-         "changed": false
-        },
-        "in_reply_to": "msg_f6d29dc53f",
-        "timestamp": "2026-11-20T19:45:39.864524Z",
-        "metadata": {
-         "claims": {
-          "supports": "Option B",
-          "objects": {}
-         },
-         "rule": "ratify",
-         "role": "analyst",
-         "provider": "deterministic-mock"
-        }
-       },
-       {
-        "iteration": 4,
-        "message_id": "msg_b878602b86",
+        "message_id": "msg_390cb5b2cc",
         "agent_id": "specialist",
         "tag": "RATIFY",
         "prediction": "Option B",
-        "explanation": "I agree with analyst on Option B and its reasons. Option A is ruled out: it cannot meet the 200 ms latency budget at peak load.",
+        "explanation": "I agree with critic on Option B and its reasons. Option A is ruled out: it cannot meet the 200 ms latency budget at peak load.",
         "confidence": 0.8,
         "judgment": {
          "prediction_matches": true,
          "explanation_agrees": true,
          "changed": false
         },
-        "in_reply_to": "msg_f20b88ab96",
-        "timestamp": "2026-11-20T19:45:39.864770Z",
+        "in_reply_to": "msg_4f56e06858",
+        "timestamp": "2027-01-01T19:53:42.488463Z",
         "metadata": {
          "claims": {
           "supports": "Option B",
@@ -557,6 +587,31 @@
          },
          "rule": "ratify",
          "role": "specialist",
+         "provider": "deterministic-mock"
+        }
+       },
+       {
+        "iteration": 4,
+        "message_id": "msg_aa0a9ecc49",
+        "agent_id": "analyst",
+        "tag": "RATIFY",
+        "prediction": "Option B",
+        "explanation": "I agree with specialist on Option B and its reasons. My benefit estimate for Option B is 0.71.",
+        "confidence": 0.8,
+        "judgment": {
+         "prediction_matches": true,
+         "explanation_agrees": true,
+         "changed": false
+        },
+        "in_reply_to": "msg_390cb5b2cc",
+        "timestamp": "2027-01-01T19:53:42.488708Z",
+        "metadata": {
+         "claims": {
+          "supports": "Option B",
+          "objects": {}
+         },
+         "rule": "ratify",
+         "role": "analyst",
          "provider": "deterministic-mock"
         }
        }
@@ -579,11 +634,11 @@
       "lesson": "Options other agents ruled out in this session: Option A (by critic). Prefer Option B, which no one ruled out."
      }
     ],
-    "reason": "analyst's message 1 (INIT Option A) gets credit +0.67: INIT Option B would have ended CONSENSUS",
+    "reason": "analyst's message 4 (REJECT Option A) gets credit +0.67: REVISE Option B would have ended CONSENSUS",
     "apply": "both",
     "at_iteration": 4
    },
-   "timestamp": "2026-11-20T19:45:39.865180Z"
+   "timestamp": "2027-01-01T19:53:42.489449Z"
   },
   {
    "seq": 12,
@@ -595,11 +650,11 @@
     "previous": {
      "prediction": "Option A",
      "explanation": "Option A has the highest benefit among the options I can accept. My benefit estimate for Option A is 0.82.",
-     "source": "msg_cff03c26e4"
+     "source": "msg_d0f4c6774c"
     },
-    "reason": "counterfactual intervention (fixture-cf2)"
+    "reason": "counterfactual intervention (fixture-cf1)"
    },
-   "timestamp": "2026-11-20T19:45:39.865192Z"
+   "timestamp": "2027-01-01T19:53:42.489463Z"
   },
   {
    "seq": 13,
@@ -608,9 +663,9 @@
     "agent_id": "analyst",
     "weight": 0.6667,
     "previous": 1.0,
-    "reason": "credit +0.67 from fixture-cf2"
+    "reason": "credit +0.67 from fixture-cf1"
    },
-   "timestamp": "2026-11-20T19:45:39.865200Z"
+   "timestamp": "2027-01-01T19:53:42.489473Z"
   },
   {
    "seq": 14,
@@ -621,7 +676,7 @@
     "reason": "resumed after analyst's intervention",
     "details": {}
    },
-   "timestamp": "2026-11-20T19:45:39.865208Z"
+   "timestamp": "2027-01-01T19:53:42.489480Z"
   },
   {
    "seq": 15,
@@ -661,7 +716,7 @@
      "analyst"
     ]
    },
-   "timestamp": "2026-11-20T19:45:39.865375Z"
+   "timestamp": "2027-01-01T19:53:42.489642Z"
   },
   {
    "seq": 16,
@@ -669,7 +724,7 @@
    "data": {
     "message": {
      "iteration": 5,
-     "message_id": "msg_fbb16d7bf7",
+     "message_id": "msg_c8d9131acc",
      "agent_id": "analyst",
      "tag": "RATIFY",
      "prediction": "Option B",
@@ -680,8 +735,8 @@
       "explanation_agrees": true,
       "changed": false
      },
-     "in_reply_to": "msg_7143e68439",
-     "timestamp": "2026-11-20T19:45:39.865505Z",
+     "in_reply_to": "msg_d9dc52c63a",
+     "timestamp": "2027-01-01T19:53:42.489788Z",
      "metadata": {
       "claims": {
        "supports": "Option B",
@@ -693,7 +748,7 @@
      }
     }
    },
-   "timestamp": "2026-11-20T19:45:39.865542Z"
+   "timestamp": "2027-01-01T19:53:42.489830Z"
   },
   {
    "seq": 17,
@@ -731,7 +786,7 @@
      "critic"
     ]
    },
-   "timestamp": "2026-11-20T19:45:39.865650Z"
+   "timestamp": "2027-01-01T19:53:42.489926Z"
   },
   {
    "seq": 18,
@@ -739,7 +794,7 @@
    "data": {
     "message": {
      "iteration": 6,
-     "message_id": "msg_4cee1a22c9",
+     "message_id": "msg_5097bae5a2",
      "agent_id": "critic",
      "tag": "RATIFY",
      "prediction": "Option B",
@@ -750,8 +805,8 @@
       "explanation_agrees": true,
       "changed": false
      },
-     "in_reply_to": "msg_fbb16d7bf7",
-     "timestamp": "2026-11-20T19:45:39.865773Z",
+     "in_reply_to": "msg_c8d9131acc",
+     "timestamp": "2027-01-01T19:53:42.490045Z",
      "metadata": {
       "claims": {
        "supports": "Option B",
@@ -765,7 +820,7 @@
      }
     }
    },
-   "timestamp": "2026-11-20T19:45:39.865807Z"
+   "timestamp": "2027-01-01T19:53:42.490077Z"
   },
   {
    "seq": 19,
@@ -778,7 +833,7 @@
      "consensus": {
       "reached": true,
       "prediction": "Option B",
-      "anchor_id": "msg_6c3ec21aeb",
+      "anchor_id": "msg_2f24ffceee",
       "supporters": [
        "analyst",
        "critic",
@@ -790,7 +845,7 @@
      }
     }
    },
-   "timestamp": "2026-11-20T19:45:39.865893Z"
+   "timestamp": "2027-01-01T19:53:42.490154Z"
   }
  ],
  "states": [
@@ -886,12 +941,12 @@
     "analyst": {
      "prediction": "Option A",
      "explanation": "Option A has the highest benefit among the options I can accept. My benefit estimate for Option A is 0.82.",
-     "source": "msg_ff3a13cc7c"
+     "source": "msg_fda253581f"
     }
    },
    "latest_message": {
     "iteration": 1,
-    "message_id": "msg_ff3a13cc7c",
+    "message_id": "msg_fda253581f",
     "agent_id": "analyst",
     "tag": "INIT",
     "prediction": "Option A",
@@ -899,7 +954,7 @@
     "confidence": 0.8,
     "judgment": null,
     "in_reply_to": null,
-    "timestamp": "2026-11-20T19:45:39.861325Z",
+    "timestamp": "2027-01-01T19:53:42.480539Z",
     "metadata": {
      "claims": {
       "supports": "Option A",
@@ -943,12 +998,12 @@
     "analyst": {
      "prediction": "Option A",
      "explanation": "Option A has the highest benefit among the options I can accept. My benefit estimate for Option A is 0.82.",
-     "source": "msg_ff3a13cc7c"
+     "source": "msg_fda253581f"
     }
    },
    "latest_message": {
     "iteration": 1,
-    "message_id": "msg_ff3a13cc7c",
+    "message_id": "msg_fda253581f",
     "agent_id": "analyst",
     "tag": "INIT",
     "prediction": "Option A",
@@ -956,7 +1011,7 @@
     "confidence": 0.8,
     "judgment": null,
     "in_reply_to": null,
-    "timestamp": "2026-11-20T19:45:39.861325Z",
+    "timestamp": "2027-01-01T19:53:42.480539Z",
     "metadata": {
      "claims": {
       "supports": "Option A",
@@ -1000,17 +1055,17 @@
     "analyst": {
      "prediction": "Option A",
      "explanation": "Option A has the highest benefit among the options I can accept. My benefit estimate for Option A is 0.82.",
-     "source": "msg_ff3a13cc7c"
+     "source": "msg_fda253581f"
     },
     "critic": {
      "prediction": "Option B",
      "explanation": "Option A fails my checks; Option B passes them. Option A is ruled out: the shared cache makes runs depend on request order, which violates constraint C3 (runs must be reproducible).",
-     "source": "msg_6c3ec21aeb"
+     "source": "msg_2f24ffceee"
     }
    },
    "latest_message": {
     "iteration": 2,
-    "message_id": "msg_6c3ec21aeb",
+    "message_id": "msg_2f24ffceee",
     "agent_id": "critic",
     "tag": "REFUTE",
     "prediction": "Option B",
@@ -1021,8 +1076,8 @@
      "explanation_agrees": false,
      "changed": false
     },
-    "in_reply_to": "msg_ff3a13cc7c",
-    "timestamp": "2026-11-20T19:45:39.861699Z",
+    "in_reply_to": "msg_fda253581f",
+    "timestamp": "2027-01-01T19:53:42.480890Z",
     "metadata": {
      "claims": {
       "supports": "Option B",
@@ -1068,17 +1123,17 @@
     "analyst": {
      "prediction": "Option A",
      "explanation": "Option A has the highest benefit among the options I can accept. My benefit estimate for Option A is 0.82.",
-     "source": "msg_ff3a13cc7c"
+     "source": "msg_fda253581f"
     },
     "critic": {
      "prediction": "Option B",
      "explanation": "Option A fails my checks; Option B passes them. Option A is ruled out: the shared cache makes runs depend on request order, which violates constraint C3 (runs must be reproducible).",
-     "source": "msg_6c3ec21aeb"
+     "source": "msg_2f24ffceee"
     }
    },
    "latest_message": {
     "iteration": 2,
-    "message_id": "msg_6c3ec21aeb",
+    "message_id": "msg_2f24ffceee",
     "agent_id": "critic",
     "tag": "REFUTE",
     "prediction": "Option B",
@@ -1089,8 +1144,8 @@
      "explanation_agrees": false,
      "changed": false
     },
-    "in_reply_to": "msg_ff3a13cc7c",
-    "timestamp": "2026-11-20T19:45:39.861699Z",
+    "in_reply_to": "msg_fda253581f",
+    "timestamp": "2027-01-01T19:53:42.480890Z",
     "metadata": {
      "claims": {
       "supports": "Option B",
@@ -1136,22 +1191,22 @@
     "analyst": {
      "prediction": "Option A",
      "explanation": "Option A has the highest benefit among the options I can accept. My benefit estimate for Option A is 0.82.",
-     "source": "msg_ff3a13cc7c"
+     "source": "msg_fda253581f"
     },
     "critic": {
      "prediction": "Option B",
      "explanation": "Option A fails my checks; Option B passes them. Option A is ruled out: the shared cache makes runs depend on request order, which violates constraint C3 (runs must be reproducible).",
-     "source": "msg_6c3ec21aeb"
+     "source": "msg_2f24ffceee"
     },
     "specialist": {
      "prediction": "Option B",
      "explanation": "I agree with critic on Option B and its reasons. Option A is ruled out: it cannot meet the 200 ms latency budget at peak load.",
-     "source": "msg_7143e68439"
+     "source": "msg_d9dc52c63a"
     }
    },
    "latest_message": {
     "iteration": 3,
-    "message_id": "msg_7143e68439",
+    "message_id": "msg_d9dc52c63a",
     "agent_id": "specialist",
     "tag": "RATIFY",
     "prediction": "Option B",
@@ -1162,8 +1217,8 @@
      "explanation_agrees": true,
      "changed": false
     },
-    "in_reply_to": "msg_6c3ec21aeb",
-    "timestamp": "2026-11-20T19:45:39.861992Z",
+    "in_reply_to": "msg_2f24ffceee",
+    "timestamp": "2027-01-01T19:53:42.481176Z",
     "metadata": {
      "claims": {
       "supports": "Option B",
@@ -1209,22 +1264,22 @@
     "analyst": {
      "prediction": "Option A",
      "explanation": "Option A has the highest benefit among the options I can accept. My benefit estimate for Option A is 0.82.",
-     "source": "msg_ff3a13cc7c"
+     "source": "msg_fda253581f"
     },
     "critic": {
      "prediction": "Option B",
      "explanation": "Option A fails my checks; Option B passes them. Option A is ruled out: the shared cache makes runs depend on request order, which violates constraint C3 (runs must be reproducible).",
-     "source": "msg_6c3ec21aeb"
+     "source": "msg_2f24ffceee"
     },
     "specialist": {
      "prediction": "Option B",
      "explanation": "I agree with critic on Option B and its reasons. Option A is ruled out: it cannot meet the 200 ms latency budget at peak load.",
-     "source": "msg_7143e68439"
+     "source": "msg_d9dc52c63a"
     }
    },
    "latest_message": {
     "iteration": 3,
-    "message_id": "msg_7143e68439",
+    "message_id": "msg_d9dc52c63a",
     "agent_id": "specialist",
     "tag": "RATIFY",
     "prediction": "Option B",
@@ -1235,8 +1290,8 @@
      "explanation_agrees": true,
      "changed": false
     },
-    "in_reply_to": "msg_6c3ec21aeb",
-    "timestamp": "2026-11-20T19:45:39.861992Z",
+    "in_reply_to": "msg_2f24ffceee",
+    "timestamp": "2027-01-01T19:53:42.481176Z",
     "metadata": {
      "claims": {
       "supports": "Option B",
@@ -1282,22 +1337,22 @@
     "analyst": {
      "prediction": "Option A",
      "explanation": "Option A has the highest benefit among the options I can accept. My benefit estimate for Option A is 0.82.",
-     "source": "msg_cff03c26e4"
+     "source": "msg_d0f4c6774c"
     },
     "critic": {
      "prediction": "Option B",
      "explanation": "Option A fails my checks; Option B passes them. Option A is ruled out: the shared cache makes runs depend on request order, which violates constraint C3 (runs must be reproducible).",
-     "source": "msg_6c3ec21aeb"
+     "source": "msg_2f24ffceee"
     },
     "specialist": {
      "prediction": "Option B",
      "explanation": "I agree with critic on Option B and its reasons. Option A is ruled out: it cannot meet the 200 ms latency budget at peak load.",
-     "source": "msg_7143e68439"
+     "source": "msg_d9dc52c63a"
     }
    },
    "latest_message": {
     "iteration": 4,
-    "message_id": "msg_cff03c26e4",
+    "message_id": "msg_d0f4c6774c",
     "agent_id": "analyst",
     "tag": "REJECT",
     "prediction": "Option A",
@@ -1308,8 +1363,8 @@
      "explanation_agrees": false,
      "changed": false
     },
-    "in_reply_to": "msg_7143e68439",
-    "timestamp": "2026-11-20T19:45:39.862279Z",
+    "in_reply_to": "msg_d9dc52c63a",
+    "timestamp": "2027-01-01T19:53:42.485733Z",
     "metadata": {
      "claims": {
       "supports": "Option A",
@@ -1353,22 +1408,22 @@
     "analyst": {
      "prediction": "Option A",
      "explanation": "Option A has the highest benefit among the options I can accept. My benefit estimate for Option A is 0.82.",
-     "source": "msg_cff03c26e4"
+     "source": "msg_d0f4c6774c"
     },
     "critic": {
      "prediction": "Option B",
      "explanation": "Option A fails my checks; Option B passes them. Option A is ruled out: the shared cache makes runs depend on request order, which violates constraint C3 (runs must be reproducible).",
-     "source": "msg_6c3ec21aeb"
+     "source": "msg_2f24ffceee"
     },
     "specialist": {
      "prediction": "Option B",
      "explanation": "I agree with critic on Option B and its reasons. Option A is ruled out: it cannot meet the 200 ms latency budget at peak load.",
-     "source": "msg_7143e68439"
+     "source": "msg_d9dc52c63a"
     }
    },
    "latest_message": {
     "iteration": 4,
-    "message_id": "msg_cff03c26e4",
+    "message_id": "msg_d0f4c6774c",
     "agent_id": "analyst",
     "tag": "REJECT",
     "prediction": "Option A",
@@ -1379,8 +1434,8 @@
      "explanation_agrees": false,
      "changed": false
     },
-    "in_reply_to": "msg_7143e68439",
-    "timestamp": "2026-11-20T19:45:39.862279Z",
+    "in_reply_to": "msg_d9dc52c63a",
+    "timestamp": "2027-01-01T19:53:42.485733Z",
     "metadata": {
      "claims": {
       "supports": "Option A",
@@ -1424,22 +1479,22 @@
     "analyst": {
      "prediction": "Option A",
      "explanation": "Option A has the highest benefit among the options I can accept. My benefit estimate for Option A is 0.82.",
-     "source": "msg_cff03c26e4"
+     "source": "msg_d0f4c6774c"
     },
     "critic": {
      "prediction": "Option B",
      "explanation": "Option A fails my checks; Option B passes them. Option A is ruled out: the shared cache makes runs depend on request order, which violates constraint C3 (runs must be reproducible).",
-     "source": "msg_6c3ec21aeb"
+     "source": "msg_2f24ffceee"
     },
     "specialist": {
      "prediction": "Option B",
      "explanation": "I agree with critic on Option B and its reasons. Option A is ruled out: it cannot meet the 200 ms latency budget at peak load.",
-     "source": "msg_7143e68439"
+     "source": "msg_d9dc52c63a"
     }
    },
    "latest_message": {
     "iteration": 4,
-    "message_id": "msg_cff03c26e4",
+    "message_id": "msg_d0f4c6774c",
     "agent_id": "analyst",
     "tag": "REJECT",
     "prediction": "Option A",
@@ -1450,8 +1505,8 @@
      "explanation_agrees": false,
      "changed": false
     },
-    "in_reply_to": "msg_7143e68439",
-    "timestamp": "2026-11-20T19:45:39.862279Z",
+    "in_reply_to": "msg_d9dc52c63a",
+    "timestamp": "2027-01-01T19:53:42.485733Z",
     "metadata": {
      "claims": {
       "supports": "Option A",
@@ -1500,17 +1555,17 @@
     "critic": {
      "prediction": "Option B",
      "explanation": "Option A fails my checks; Option B passes them. Option A is ruled out: the shared cache makes runs depend on request order, which violates constraint C3 (runs must be reproducible).",
-     "source": "msg_6c3ec21aeb"
+     "source": "msg_2f24ffceee"
     },
     "specialist": {
      "prediction": "Option B",
      "explanation": "I agree with critic on Option B and its reasons. Option A is ruled out: it cannot meet the 200 ms latency budget at peak load.",
-     "source": "msg_7143e68439"
+     "source": "msg_d9dc52c63a"
     }
    },
    "latest_message": {
     "iteration": 4,
-    "message_id": "msg_cff03c26e4",
+    "message_id": "msg_d0f4c6774c",
     "agent_id": "analyst",
     "tag": "REJECT",
     "prediction": "Option A",
@@ -1521,8 +1576,8 @@
      "explanation_agrees": false,
      "changed": false
     },
-    "in_reply_to": "msg_7143e68439",
-    "timestamp": "2026-11-20T19:45:39.862279Z",
+    "in_reply_to": "msg_d9dc52c63a",
+    "timestamp": "2027-01-01T19:53:42.485733Z",
     "metadata": {
      "claims": {
       "supports": "Option A",
@@ -1571,17 +1626,17 @@
     "critic": {
      "prediction": "Option B",
      "explanation": "Option A fails my checks; Option B passes them. Option A is ruled out: the shared cache makes runs depend on request order, which violates constraint C3 (runs must be reproducible).",
-     "source": "msg_6c3ec21aeb"
+     "source": "msg_2f24ffceee"
     },
     "specialist": {
      "prediction": "Option B",
      "explanation": "I agree with critic on Option B and its reasons. Option A is ruled out: it cannot meet the 200 ms latency budget at peak load.",
-     "source": "msg_7143e68439"
+     "source": "msg_d9dc52c63a"
     }
    },
    "latest_message": {
     "iteration": 4,
-    "message_id": "msg_cff03c26e4",
+    "message_id": "msg_d0f4c6774c",
     "agent_id": "analyst",
     "tag": "REJECT",
     "prediction": "Option A",
@@ -1592,8 +1647,8 @@
      "explanation_agrees": false,
      "changed": false
     },
-    "in_reply_to": "msg_7143e68439",
-    "timestamp": "2026-11-20T19:45:39.862279Z",
+    "in_reply_to": "msg_d9dc52c63a",
+    "timestamp": "2027-01-01T19:53:42.485733Z",
     "metadata": {
      "claims": {
       "supports": "Option A",
@@ -1642,17 +1697,17 @@
     "critic": {
      "prediction": "Option B",
      "explanation": "Option A fails my checks; Option B passes them. Option A is ruled out: the shared cache makes runs depend on request order, which violates constraint C3 (runs must be reproducible).",
-     "source": "msg_6c3ec21aeb"
+     "source": "msg_2f24ffceee"
     },
     "specialist": {
      "prediction": "Option B",
      "explanation": "I agree with critic on Option B and its reasons. Option A is ruled out: it cannot meet the 200 ms latency budget at peak load.",
-     "source": "msg_7143e68439"
+     "source": "msg_d9dc52c63a"
     }
    },
    "latest_message": {
     "iteration": 4,
-    "message_id": "msg_cff03c26e4",
+    "message_id": "msg_d0f4c6774c",
     "agent_id": "analyst",
     "tag": "REJECT",
     "prediction": "Option A",
@@ -1663,8 +1718,8 @@
      "explanation_agrees": false,
      "changed": false
     },
-    "in_reply_to": "msg_7143e68439",
-    "timestamp": "2026-11-20T19:45:39.862279Z",
+    "in_reply_to": "msg_d9dc52c63a",
+    "timestamp": "2027-01-01T19:53:42.485733Z",
     "metadata": {
      "claims": {
       "supports": "Option A",
@@ -1713,17 +1768,17 @@
     "critic": {
      "prediction": "Option B",
      "explanation": "Option A fails my checks; Option B passes them. Option A is ruled out: the shared cache makes runs depend on request order, which violates constraint C3 (runs must be reproducible).",
-     "source": "msg_6c3ec21aeb"
+     "source": "msg_2f24ffceee"
     },
     "specialist": {
      "prediction": "Option B",
      "explanation": "I agree with critic on Option B and its reasons. Option A is ruled out: it cannot meet the 200 ms latency budget at peak load.",
-     "source": "msg_7143e68439"
+     "source": "msg_d9dc52c63a"
     }
    },
    "latest_message": {
     "iteration": 4,
-    "message_id": "msg_cff03c26e4",
+    "message_id": "msg_d0f4c6774c",
     "agent_id": "analyst",
     "tag": "REJECT",
     "prediction": "Option A",
@@ -1734,8 +1789,8 @@
      "explanation_agrees": false,
      "changed": false
     },
-    "in_reply_to": "msg_7143e68439",
-    "timestamp": "2026-11-20T19:45:39.862279Z",
+    "in_reply_to": "msg_d9dc52c63a",
+    "timestamp": "2027-01-01T19:53:42.485733Z",
     "metadata": {
      "claims": {
       "supports": "Option A",
@@ -1779,22 +1834,22 @@
     "analyst": {
      "prediction": "Option B",
      "explanation": "I agree with specialist on Option B and its reasons. My benefit estimate for Option B is 0.71.",
-     "source": "msg_fbb16d7bf7"
+     "source": "msg_c8d9131acc"
     },
     "critic": {
      "prediction": "Option B",
      "explanation": "Option A fails my checks; Option B passes them. Option A is ruled out: the shared cache makes runs depend on request order, which violates constraint C3 (runs must be reproducible).",
-     "source": "msg_6c3ec21aeb"
+     "source": "msg_2f24ffceee"
     },
     "specialist": {
      "prediction": "Option B",
      "explanation": "I agree with critic on Option B and its reasons. Option A is ruled out: it cannot meet the 200 ms latency budget at peak load.",
-     "source": "msg_7143e68439"
+     "source": "msg_d9dc52c63a"
     }
    },
    "latest_message": {
     "iteration": 5,
-    "message_id": "msg_fbb16d7bf7",
+    "message_id": "msg_c8d9131acc",
     "agent_id": "analyst",
     "tag": "RATIFY",
     "prediction": "Option B",
@@ -1805,8 +1860,8 @@
      "explanation_agrees": true,
      "changed": false
     },
-    "in_reply_to": "msg_7143e68439",
-    "timestamp": "2026-11-20T19:45:39.865505Z",
+    "in_reply_to": "msg_d9dc52c63a",
+    "timestamp": "2027-01-01T19:53:42.489788Z",
     "metadata": {
      "claims": {
       "supports": "Option B",
@@ -1850,22 +1905,22 @@
     "analyst": {
      "prediction": "Option B",
      "explanation": "I agree with specialist on Option B and its reasons. My benefit estimate for Option B is 0.71.",
-     "source": "msg_fbb16d7bf7"
+     "source": "msg_c8d9131acc"
     },
     "critic": {
      "prediction": "Option B",
      "explanation": "Option A fails my checks; Option B passes them. Option A is ruled out: the shared cache makes runs depend on request order, which violates constraint C3 (runs must be reproducible).",
-     "source": "msg_6c3ec21aeb"
+     "source": "msg_2f24ffceee"
     },
     "specialist": {
      "prediction": "Option B",
      "explanation": "I agree with critic on Option B and its reasons. Option A is ruled out: it cannot meet the 200 ms latency budget at peak load.",
-     "source": "msg_7143e68439"
+     "source": "msg_d9dc52c63a"
     }
    },
    "latest_message": {
     "iteration": 5,
-    "message_id": "msg_fbb16d7bf7",
+    "message_id": "msg_c8d9131acc",
     "agent_id": "analyst",
     "tag": "RATIFY",
     "prediction": "Option B",
@@ -1876,8 +1931,8 @@
      "explanation_agrees": true,
      "changed": false
     },
-    "in_reply_to": "msg_7143e68439",
-    "timestamp": "2026-11-20T19:45:39.865505Z",
+    "in_reply_to": "msg_d9dc52c63a",
+    "timestamp": "2027-01-01T19:53:42.489788Z",
     "metadata": {
      "claims": {
       "supports": "Option B",
@@ -1921,22 +1976,22 @@
     "analyst": {
      "prediction": "Option B",
      "explanation": "I agree with specialist on Option B and its reasons. My benefit estimate for Option B is 0.71.",
-     "source": "msg_fbb16d7bf7"
+     "source": "msg_c8d9131acc"
     },
     "critic": {
      "prediction": "Option B",
      "explanation": "I agree with analyst on Option B and its reasons. Option A is ruled out: the shared cache makes runs depend on request order, which violates constraint C3 (runs must be reproducible).",
-     "source": "msg_4cee1a22c9"
+     "source": "msg_5097bae5a2"
     },
     "specialist": {
      "prediction": "Option B",
      "explanation": "I agree with critic on Option B and its reasons. Option A is ruled out: it cannot meet the 200 ms latency budget at peak load.",
-     "source": "msg_7143e68439"
+     "source": "msg_d9dc52c63a"
     }
    },
    "latest_message": {
     "iteration": 6,
-    "message_id": "msg_4cee1a22c9",
+    "message_id": "msg_5097bae5a2",
     "agent_id": "critic",
     "tag": "RATIFY",
     "prediction": "Option B",
@@ -1947,8 +2002,8 @@
      "explanation_agrees": true,
      "changed": false
     },
-    "in_reply_to": "msg_fbb16d7bf7",
-    "timestamp": "2026-11-20T19:45:39.865773Z",
+    "in_reply_to": "msg_c8d9131acc",
+    "timestamp": "2027-01-01T19:53:42.490045Z",
     "metadata": {
      "claims": {
       "supports": "Option B",
@@ -1994,22 +2049,22 @@
     "analyst": {
      "prediction": "Option B",
      "explanation": "I agree with specialist on Option B and its reasons. My benefit estimate for Option B is 0.71.",
-     "source": "msg_fbb16d7bf7"
+     "source": "msg_c8d9131acc"
     },
     "critic": {
      "prediction": "Option B",
      "explanation": "I agree with analyst on Option B and its reasons. Option A is ruled out: the shared cache makes runs depend on request order, which violates constraint C3 (runs must be reproducible).",
-     "source": "msg_4cee1a22c9"
+     "source": "msg_5097bae5a2"
     },
     "specialist": {
      "prediction": "Option B",
      "explanation": "I agree with critic on Option B and its reasons. Option A is ruled out: it cannot meet the 200 ms latency budget at peak load.",
-     "source": "msg_7143e68439"
+     "source": "msg_d9dc52c63a"
     }
    },
    "latest_message": {
     "iteration": 6,
-    "message_id": "msg_4cee1a22c9",
+    "message_id": "msg_5097bae5a2",
     "agent_id": "critic",
     "tag": "RATIFY",
     "prediction": "Option B",
@@ -2020,8 +2075,8 @@
      "explanation_agrees": true,
      "changed": false
     },
-    "in_reply_to": "msg_fbb16d7bf7",
-    "timestamp": "2026-11-20T19:45:39.865773Z",
+    "in_reply_to": "msg_c8d9131acc",
+    "timestamp": "2027-01-01T19:53:42.490045Z",
     "metadata": {
      "claims": {
       "supports": "Option B",

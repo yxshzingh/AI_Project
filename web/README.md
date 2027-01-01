@@ -62,6 +62,12 @@ and dark mode.
 - cost per instance: tokens, or model calls for the scripted agents;
 - the full table and the McNemar tests.
 
+The **Your own decision** tab on the start page takes a question, two to six options, and what each
+agent knows: ratings, and facts that rule an option out.
+
+**Recorded demo.** `npm run build:demo` writes `dist-demo/`, a static site that plays back recorded
+sessions (`web/demo/`, written by `scripts/export_demo.py`). It has no server and calls no model.
+
 ## Code
 
 ```

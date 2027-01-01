@@ -53,3 +53,11 @@ def test_message_round_trip():
     assert again.tag == PXPTag.REFUTE
     assert again.judgment == Judgment(False, True, False)
     assert m.message_id.startswith("msg_")
+
+
+def test_being_persuaded_is_a_revision_not_a_rejection():
+    persuaded = Judgment(False, False, True)
+    assert expected_tag(K + 1, persuaded, K) == PXPTag.REJECT  # Algorithm 1 as published
+    assert expected_tag(K + 1, persuaded, K, adopts=True) == PXPTag.REVISE
+    # agreement still decides first
+    assert expected_tag(K + 1, Judgment(True, True, False), K, adopts=True) == PXPTag.RATIFY

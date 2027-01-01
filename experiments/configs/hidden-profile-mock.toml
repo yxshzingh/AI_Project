@@ -1,0 +1,21 @@
+# The hidden-profile comparison with the scripted agents: checks the pipeline in seconds.
+name = "hidden-profile-mock"
+provider = "mock"
+seed = 2027
+workers = 8
+cache = false
+keep_sessions = false
+
+[groups]
+fractions = [0.0, 1.0]
+baselines = ["single", "vote", "talk"]
+
+[[benchmarks]]
+name = "hidden-profile"
+n = 300
+
+[session]
+max_messages = 20
+reject_after = 3
+tau = 0.75
+max_interventions = 2

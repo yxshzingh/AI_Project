@@ -1,0 +1,40 @@
+{
+  "config": {
+    "name": "hidden-profile-mock",
+    "provider": "mock",
+    "seed": 2027,
+    "fractions": [
+      0.0,
+      1.0
+    ],
+    "baselines": [
+      "single",
+      "vote",
+      "talk"
+    ],
+    "workers": 8,
+    "max_in_flight": 16,
+    "cache": false,
+    "benchmarks": [
+      {
+        "name": "hidden-profile",
+        "n": 300,
+        "options": {}
+      }
+    ],
+    "session": {
+      "max_messages": 20,
+      "reject_after": 3,
+      "tau": 0.75,
+      "max_interventions": 2
+    }
+  },
+  "provider": {
+    "name": "deterministic-mock",
+    "deterministic": true
+  },
+  "trials": 1500,
+  "version": "0.2.0",
+  "git_commit": "4569327382fe9eac16bdf047697c17fa0c9ea1d4",
+  "started": "2027-01-01T20:35:12"
+}

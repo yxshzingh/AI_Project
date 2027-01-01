@@ -52,3 +52,12 @@ def test_ranking_is_deterministic(options_board):
     a = [x.to_dict() for x in PriorityArbiter().rank(TEAM, messages)]
     b = [x.to_dict() for x in PriorityArbiter().rank(TEAM, messages)]
     assert a == b
+
+
+def test_an_unheard_agent_goes_before_a_running_argument(options_board):
+    team = [("finance", "finance"), ("compliance", "compliance"), ("engineering", "engineering")]
+    board = options_board(agents=[a for a, _ in team])
+    board.commit(msg("finance", "INIT", "A"))
+    board.commit(msg("compliance", "REFUTE", "B", judgment=(False, False, False)))
+    ranking = PriorityArbiter().rank(team, board.get_messages())
+    assert ranking[0].agent_id == "engineering"

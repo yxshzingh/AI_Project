@@ -36,6 +36,6 @@ yourself for the rest of this session. If no alternative would help, return an e
 $feedback
 ## Output
 Return one JSON object and nothing else:
-{"candidates": [{"prediction": "...", "explanation": "...", "confidence": <0..1>,
+{"candidates": [{"explanation": "...", "prediction": "...", "confidence": <0..1>,
   "explanation_agrees": true|false|null, "prediction_matches": true|false|null,
   "changed": true|false|null, "rationale": "..."}], "lesson": "..."}

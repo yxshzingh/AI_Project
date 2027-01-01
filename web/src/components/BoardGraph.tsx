@@ -6,7 +6,7 @@ import type { MessageRecord } from "../types";
 import { useWidth } from "../useWidth";
 import { tagPaint, TagLabel } from "./Badges";
 
-const HEIGHT = 500;
+const TALL = 500;
 const INNER = 40; // radius of the innermost ring around the task node
 const NODE = 12;
 
@@ -43,6 +43,8 @@ export function BoardGraph({
   const [hover, setHover] = useState<{ m: MessageRecord; x: number; y: number } | null>(null);
   const graph = useMemo(() => reasoningGraph(messages), [messages]);
 
+  const narrow = width < 480;
+  const HEIGHT = narrow ? 360 : TALL;
   const cx = width / 2;
   const cy = HEIGHT / 2 + 6;
   // leave room outside the rings for the agent labels (narrow screens lose the sides first)
@@ -149,9 +151,11 @@ export function BoardGraph({
           {agents.map((a) => {
             const angle = angleOf(a);
             const r = outer + 38;
-            const x = cx + r * Math.cos(angle);
-            const y = cy + r * Math.sin(angle);
-            const anchor = Math.abs(Math.cos(angle)) < 0.2 ? "middle" : Math.cos(angle) > 0 ? "start" : "end";
+            const side = Math.abs(Math.cos(angle)) < 0.2 ? 0 : Math.sign(Math.cos(angle));
+            // on a phone the side labels sit against the edge, where they cannot be cut off
+            const x = narrow && side ? (side > 0 ? width - 8 : 8) : cx + r * Math.cos(angle);
+            const y = (narrow && side ? 26 : 0) + cy + r * Math.sin(angle);
+            const anchor = side === 0 ? "middle" : side > 0 === narrow ? "end" : "start";
             const above = Math.sin(angle) < -0.5;
             const w = weights[a] ?? 1;
             return (

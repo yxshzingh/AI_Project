@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { DEMO, demoApi, playDemo } from "./demo";
 import type {
   BoardEvent,
   Catalog,
@@ -11,12 +12,18 @@ import type {
 async function json<T>(response: Response): Promise<T> {
   if (!response.ok) {
     const text = await response.text();
-    throw new Error(`${response.status}: ${text}`);
+    let detail: unknown;
+    try {
+      detail = JSON.parse(text).detail;
+    } catch {
+      // not JSON: show the status below
+    }
+    throw new Error(typeof detail === "string" ? detail : `The server answered ${response.status}`);
   }
   return response.json() as Promise<T>;
 }
 
-export const api = {
+const serverApi = {
   catalog: () => fetch("/api/catalog").then(json<Catalog>),
   providers: () => fetch("/api/providers").then(json<ProviderOption[]>),
   sessions: () => fetch("/api/sessions").then(json<SessionSummary[]>),
@@ -35,6 +42,9 @@ export const api = {
   experiments: () => fetch("/api/experiments").then(json<ExperimentSummary[]>),
   experiment: (name: string) => fetch(`/api/experiments/${name}`).then(json<ExperimentDetail>),
 };
+
+/** The server, or the recordings when the page is built as a static demo. */
+export const api: typeof serverApi = DEMO ? demoApi : serverApi;
 
 export interface CfMessage {
   kind: string;
@@ -59,8 +69,6 @@ export function useSessionStream(sessionId: string | null): SessionStream {
     buffer.current = emptyStream();
     setStream(emptyStream());
     if (!sessionId) return;
-    const protocol = location.protocol === "https:" ? "wss" : "ws";
-    const ws = new WebSocket(`${protocol}://${location.host}/ws/sessions/${sessionId}`);
     let frame = 0;
     const flush = () => {
       frame = 0;
@@ -70,12 +78,7 @@ export function useSessionStream(sessionId: string | null): SessionStream {
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(flush);
     };
-    ws.onopen = () => {
-      buffer.current.connected = true;
-      schedule();
-    };
-    ws.onmessage = (msg) => {
-      const m = JSON.parse(msg.data) as StreamMessage;
+    const receive = (m: StreamMessage) => {
       const b = buffer.current;
       if (m.type === "board") b.events.push(m.event);
       else if (m.type === "cf") b.cf.push({ kind: m.kind, data: m.data });
@@ -88,6 +91,20 @@ export function useSessionStream(sessionId: string | null): SessionStream {
       }
       schedule();
     };
+    if (DEMO) {
+      const stop = playDemo(sessionId, receive);
+      return () => {
+        if (frame) cancelAnimationFrame(frame);
+        stop();
+      };
+    }
+    const protocol = location.protocol === "https:" ? "wss" : "ws";
+    const ws = new WebSocket(`${protocol}://${location.host}/ws/sessions/${sessionId}`);
+    ws.onopen = () => {
+      buffer.current.connected = true;
+      schedule();
+    };
+    ws.onmessage = (msg) => receive(JSON.parse(msg.data) as StreamMessage);
     ws.onclose = () => {
       buffer.current.connected = false;
       schedule();
@@ -108,13 +125,14 @@ function emptyStream(): SessionStream {
 export interface ExperimentSummary {
   name: string;
   provider: string;
+  benchmarks?: string[];
   trials: number;
   created: string;
 }
 
 export interface GroupRow {
   group: string;
-  cf_fraction: number;
+  cf_fraction: number | null; // null for a comparison that does not use the blackboard
   benchmark: string;
   trials: number;
   convergence_success: number;

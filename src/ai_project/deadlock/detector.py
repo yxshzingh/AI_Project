@@ -32,17 +32,22 @@ REFUTE = PXPTag.REFUTE.value
 
 @dataclass(frozen=True)
 class DeadlockConfig:
-    refute_streak: int = 3
+    """Each rule can be switched off (``False`` / ``None``); with all three off the team talks
+    until it agrees or the message budget runs out."""
+
+    refute_streak: int | None = 3
     stagnation: int | None = 6
+    reject: bool = True
 
     def __post_init__(self) -> None:
-        if self.refute_streak < 1:
-            raise ValueError("refute_streak must be >= 1")
+        if self.refute_streak is not None and self.refute_streak < 1:
+            raise ValueError("refute_streak must be >= 1 or None")
         if self.stagnation is not None and self.stagnation < 1:
             raise ValueError("stagnation must be >= 1 or None")
 
     def to_dict(self) -> dict[str, Any]:
-        return {"refute_streak": self.refute_streak, "stagnation": self.stagnation}
+        return {"refute_streak": self.refute_streak, "stagnation": self.stagnation,
+                "reject": self.reject}
 
 
 @dataclass(frozen=True)
@@ -80,7 +85,7 @@ class DeadlockDetector:
         latest = {m.agent_id: m for m in epoch}
         objectors = tuple(a for a, m in latest.items() if m.tag in (REFUTE, REJECT))
 
-        rejects = [m for m in epoch if m.tag == REJECT]
+        rejects = [m for m in epoch if m.tag == REJECT] if self.config.reject else []
         if rejects:
             m = rejects[-1]
             return DeadlockReport(
@@ -91,7 +96,7 @@ class DeadlockDetector:
             )
 
         n = self.config.refute_streak
-        if len(epoch) >= n and all(m.tag == REFUTE for m in epoch[-n:]):
+        if n is not None and len(epoch) >= n and all(m.tag == REFUTE for m in epoch[-n:]):
             agents = ", ".join(dict.fromkeys(m.agent_id for m in epoch[-n:]))
             return DeadlockReport(
                 True, RULE_REFUTE_LOOP,

@@ -14,7 +14,9 @@ Per group (share of counterfactual-capable agents), per benchmark and overall:
                          95% bootstrap interval; also live-board and sandbox tokens separately
 
 Each counterfactual group is compared with the control group (0%) on the same
-tasks with an exact McNemar test on convergence success. For MSCoRe the
+tasks with an exact McNemar test on convergence success, and so is each baseline (see
+``baselines.py``; for ``single`` and ``vote`` "convergence success" is a right answer). If the
+run has ``talk``, each counterfactual group is compared with that too. For MSCoRe the
 accuracy at several ROUGE-L thresholds is reported as well.
 """
 
@@ -131,6 +133,22 @@ def group_row(group: str, benchmark: str, rows: list[dict[str, Any]]) -> dict[st
     return row
 
 
+def _paired(base: list[dict[str, Any]], other: list[dict[str, Any]]) -> dict[str, Any]:
+    """Exact McNemar test on the tasks both groups finished."""
+    first = {r["task_id"]: bool(r.get("convergence_success")) for r in base if not r.get("failed")}
+    pairs = [(first[r["task_id"]], bool(r.get("convergence_success"))) for r in other
+             if r["task_id"] in first and not r.get("failed")]
+    b = sum(1 for x, y in pairs if x and not y)
+    c = sum(1 for x, y in pairs if y and not x)
+    return {"pairs": len(pairs), "b": b, "c": c, "p_value": mcnemar_exact(b, c)}
+
+
+def _group_order(group: str) -> tuple[int, int, str]:
+    """Counterfactual groups by share (the control, cf0, first), then the baselines by name."""
+    share = group.removeprefix("cf")
+    return (0, int(share), "") if share != group and share.isdigit() else (1, 0, group)
+
+
 def summarize(trials: list[dict[str, Any]]) -> dict[str, Any]:
     by: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
     names = sorted({r["benchmark"] for r in trials})
@@ -139,25 +157,20 @@ def summarize(trials: list[dict[str, Any]]) -> dict[str, Any]:
         by[(r["group"], r["benchmark"])].append(r)
         if pooled:
             by[(r["group"], "all")].append(r)
-    groups = sorted({r["group"] for r in trials}, key=lambda g: int(g.removeprefix("cf")))
+    groups = sorted({r["group"] for r in trials}, key=_group_order)
     benchmarks = names + (["all"] if pooled else [])
     rows = [group_row(g, b, by[(g, b)]) for g in groups for b in benchmarks if by[(g, b)]]
 
     tests = []
     control = groups[0] if groups else None
+    pairs = [(g, control) for g in groups[1:]]
+    if "talk" in groups:
+        pairs += [(g, "talk") for g in groups[1:] if g.startswith("cf")]
     for b in benchmarks:
-        base = {r["task_id"]: r for r in by.get((control, b), []) if not r.get("failed")}
-        for g in groups[1:]:
-            pairs = [(base[r["task_id"]], r) for r in by.get((g, b), [])
-                     if r["task_id"] in base and not r.get("failed")]
-            if not pairs:
-                continue
-            worse = sum(1 for c, x in pairs if c.get("convergence_success")
-                        and not x.get("convergence_success"))
-            better = sum(1 for c, x in pairs if not c.get("convergence_success")
-                         and x.get("convergence_success"))
-            tests.append({"comparison": f"{g} vs {control}", "benchmark": b, "pairs": len(pairs),
-                          "b": worse, "c": better, "p_value": mcnemar_exact(worse, better)})
+        for g, against in pairs:
+            test = _paired(by.get((against, b), []), by.get((g, b), []))
+            if test["pairs"]:
+                tests.append({"comparison": f"{g} vs {against}", "benchmark": b, **test})
     return {"groups": rows, "tests": tests}
 
 

@@ -201,7 +201,9 @@ def _tag_rule(ctx: AgentContext) -> str:
     return (f"The protocol assigns the tag from your judgments (k = {ctx.reject_after}): message 1 "
             "is INIT; previous answer matches the peer's and you agree with its explanation -> "
             "RATIFY; exactly one of the two -> REVISE if changed, else REFUTE; neither -> REJECT "
-            f"after message {ctx.reject_after}, before that REVISE if changed, else REFUTE.")
+            f"after message {ctx.reject_after}, before that REVISE if changed, else REFUTE."
+            + (" Moving to the peer's answer is always REVISE, never REJECT."
+               if ctx.options else ""))
 
 
 def render_act(ctx: AgentContext) -> str:

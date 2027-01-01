@@ -53,3 +53,5 @@ data/
 runs/
 web/node_modules/
 web/dist/
+web/dist-demo/
+web/*.tsbuildinfo

@@ -7,6 +7,14 @@
       {"role": "specialist", "persona": "personas/synthetic/specialist.md", "schema": "turn"}
     ]
   },
+  "hidden-profile": {
+    "description": "Decisions whose deciding facts are split between the three roles",
+    "roles": [
+      {"role": "finance", "persona": "personas/hidden-profile/finance.md", "schema": "turn"},
+      {"role": "compliance", "persona": "personas/hidden-profile/compliance.md", "schema": "turn"},
+      {"role": "engineering", "persona": "personas/hidden-profile/engineering.md", "schema": "turn"}
+    ]
+  },
   "mscore-automotive": {
     "description": "MSCoRe automotive value chain: design, production, market stages",
     "roles": [

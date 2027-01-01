@@ -10,7 +10,8 @@ Score of an eligible agent (higher acts first; ties go to registration order):
 
     +10  counterfactual intervention pending
     +3   has not posted yet
-    +2   another agent posted since its last message
+    +2   another agent posted since its last message (or at all, if it has not posted), so
+         an agent nobody has heard from goes before two others carry on a private argument
     +1   its latest tag is not RATIFY (consensus needs it to speak again)
     +b   role bias for the latest tag (default: the critic reviews new
          INIT/REVISE theses first, the specialist answers REFUTE/REJECT first)
@@ -75,8 +76,8 @@ class PriorityArbiter:
             reasons: list[str] = []
             score = 0.0
             spoke = agent_id in last_index
-            news = spoke and any(m.agent_id != agent_id
-                                 for m in messages[last_index[agent_id] + 1:])
+            news = any(m.agent_id != agent_id
+                       for m in messages[last_index.get(agent_id, -1) + 1:])
             is_author = latest is not None and latest.agent_id == agent_id
             if agent_id in pending:
                 score += 10

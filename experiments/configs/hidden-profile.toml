@@ -1,0 +1,35 @@
+# Does talking help, and does replaying help, when the deciding facts are split between agents?
+# Five approaches on the same decisions, with a real model small enough for a CPU:
+#   single  one agent that holds every fact          (the ceiling)
+#   vote    three agents, own facts only, no talking
+#   cf0     the blackboard team without replay: the first REJECT ends the session
+#   talk    the same team, but it keeps talking until it agrees or runs out of messages
+#   cf100   the blackboard team in which every agent can replay after a deadlock
+# The model, prompts and settings were fixed after trial runs on other tasks (seed 1).
+#   OLLAMA_NUM_PARALLEL=4 ollama serve
+#   bb ablate experiments/configs/hidden-profile.toml
+
+name = "hidden-profile-gemma4-e2b"
+provider = "ollama:gemma4:e2b"
+seed = 2027
+workers = 4
+max_in_flight = 4
+cache = true
+keep_sessions = true
+
+[groups]
+fractions = [0.0, 1.0]
+baselines = ["single", "vote", "talk"]
+
+[[benchmarks]]
+name = "hidden-profile"
+n = 24
+
+[session]
+max_messages = 16
+reject_after = 3
+tau = 0.75
+max_interventions = 1
+messages_per_agent = 1      # replays are most of the cost: each agent reconsiders its last message
+max_candidates = 2
+apply = "both"

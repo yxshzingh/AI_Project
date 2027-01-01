@@ -5,7 +5,7 @@ The provider (a model, or the mock) supplies what needs understanding: the
 agent's current answer and explanation, whether it agrees with the peer's
 explanation, and whether its own reasoning has changed. MATCH on listed
 options is string equality, so the procedure computes it. The procedure then
-assigns the tag exactly as Algorithm 1 does:
+assigns the tag as Algorithm 1 does (with one addition, see ``expected_tag``):
 
     prediction_matches = MATCH(peer prediction, previous prediction)
                          (string equality with listed options; the model's
@@ -15,7 +15,7 @@ assigns the tag exactly as Algorithm 1 does:
                          the model says its reasoning changed; always false on
                          the agent's first reply (the paper sets the previous
                          position to the current output there)
-    tag                = expected_tag(j, judgment, k)
+    tag                = expected_tag(j, judgment, k, adopts)
 
 A RATIFY aligns with the board: with listed options, it carries the peer's
 prediction. If the model's own answer differed, it is kept in
@@ -90,7 +90,7 @@ def assemble(agent_id: str, turn: Turn, ctx: GrammarContext, reject_after: int) 
         changed = moved or bool(turn.changed)
 
     judgment = Judgment(matches, turn.explanation_agrees, changed)
-    tag = expected_tag(ctx.j, judgment, reject_after)
+    tag = expected_tag(ctx.j, judgment, reject_after, ctx.adopts(turn.prediction))
     prediction = turn.prediction
     if tag == PXPTag.RATIFY and ctx.options and prediction != ctx.peer.prediction:
         metadata["unsent_prediction"] = prediction

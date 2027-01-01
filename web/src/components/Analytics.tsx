@@ -8,6 +8,7 @@ const SERIES: Record<string, string> = {
   kramabench: "var(--tag-objection)",
   medagentbench: "var(--tag-ratify)",
   synthetic: "var(--ink-2)",
+  "hidden-profile": "var(--tag-revise)",
   all: "var(--ink)",
 };
 const NAMES: Record<string, string> = {
@@ -15,6 +16,7 @@ const NAMES: Record<string, string> = {
   kramabench: "KramaBench",
   medagentbench: "MedAgentBench",
   synthetic: "Synthetic",
+  "hidden-profile": "Hidden profile",
   all: "All benchmarks",
 };
 const LEVELS = [
@@ -24,12 +26,34 @@ const LEVELS = [
   { key: "none", name: "None", color: "#cde2fb" },
 ] as const;
 const pct = (v: number) => `${Math.round(v * 100)}%`;
-const share = (r: GroupRow) => `${Math.round(r.cf_fraction * 100)}%`;
+const frac = (r: GroupRow) => r.cf_fraction ?? 0;
+const share = (r: GroupRow) => `${Math.round(frac(r) * 100)}%`;
+/** The arms of a comparison run, in words. */
+const armName = (r: GroupRow) =>
+  r.group === "single" ? "One agent, all the facts"
+    : r.group === "vote" ? "Majority vote, no talking"
+      : r.group === "talk" ? "Team, just keeps talking"
+      : r.cf_fraction === 0 ? "Team, no replay"
+        : r.cf_fraction === 1 ? "Team, every agent can replay" : `Team, ${share(r)} can replay`;
 const compact = (v: number) => (v >= 1000 ? `${(v / 1000).toFixed(1)}k` : v.toFixed(1));
+
+const runLabel = (e: ExperimentSummary) => {
+  const model = e.provider === "mock" ? "scripted" : e.provider.replace(/^[a-z]+:/, "").replace(/@.*/, "");
+  const b = e.benchmarks ?? [];
+  return `${b.length === 1 ? NAMES[b[0]] ?? b[0] : "Public benchmarks"} · ${model}`;
+};
 
 /** What a run is, in words, from its meta.json. */
 function describe(meta: Record<string, any>, perGroup: number) {
   const provider = String(meta.config?.provider ?? "");
+  const benches: string[] = (meta.config?.benchmarks ?? []).map((b: { name: string }) => b.name);
+  if (benches.length === 1 && benches[0] === "hidden-profile") {
+    const who = provider === "mock" ? "Scripted agents (no language model)" : String(meta.provider?.model ?? provider);
+    return {
+      title: `Hidden-profile decisions: ${who}`,
+      text: `The facts that settle each decision are split between three agents, so no one can solve it alone. ${perGroup} decisions, the same for every approach.`,
+    };
+  }
   if (provider === "mock") {
     return {
       title: "Pipeline check with scripted agents",
@@ -69,7 +93,7 @@ export function Analytics() {
   );
   const selected = benchmarks.includes(bench) ? bench : benchmarks[0];
   const rows = (b: string) =>
-    (detail?.groups ?? []).filter((g) => g.benchmark === b).sort((x, y) => x.cf_fraction - y.cf_fraction);
+    (detail?.groups ?? []).filter((g) => g.benchmark === b && g.cf_fraction !== null).sort((x, y) => frac(x) - frac(y));
 
   if (list === null) return <section className="panel"><div className="empty">Loading…</div></section>;
   if (!list.length) {
@@ -88,6 +112,8 @@ export function Analytics() {
   const meta = detail?.meta ?? {};
   const perGroup = rows(benchmarks.includes("all") ? "all" : selected)[0]?.trials ?? 0;
   const about = describe(meta, perGroup);
+  const arms = (detail?.groups ?? []).filter((g) => g.benchmark === selected);
+  const compared = arms.some((g) => g.cf_fraction === null);
   const first = current[0];
   const last = current[current.length - 1];
   const hasTokens = first?.tokens_mean != null;
@@ -106,7 +132,7 @@ export function Analytics() {
           <div className="seg" aria-label="Experiment">
             {list.map((e) => (
               <button key={e.name} aria-pressed={e.name === name} onClick={() => setName(e.name)}>
-                {e.provider === "mock" ? "Scripted agents" : "Language model"}
+                {runLabel(e)}
               </button>
             ))}
           </div>
@@ -141,6 +167,16 @@ export function Analytics() {
         </div>
       )}
 
+      {compared && (
+        <section className="panel chart">
+          <header>
+            <h2>How often each approach got the right answer</h2>
+            <span className="hint">same model, same decisions · 95% Wilson interval</span>
+          </header>
+          <ArmBars rows={arms} />
+        </section>
+      )}
+
       <div className="chart-row">
         <section className="panel chart">
           <header>
@@ -170,12 +206,12 @@ export function Analytics() {
       <section className="panel">
         <header><h2>All numbers</h2><span className="hint">{NAMES[selected] ?? selected}</span></header>
         <div className="panel-body" style={{ overflowX: "auto" }}>
-          <GroupTable rows={current} />
-          <h3 style={{ margin: "16px 0 6px" }}>Paired tests against the control group (exact McNemar)</h3>
+          <GroupTable rows={compared ? arms : current} named={compared} />
+          <h3 style={{ margin: "16px 0 6px" }}>Paired tests on the same decisions (exact McNemar)</h3>
           <table className="data">
             <thead>
-              <tr><th>Comparison</th><th className="num">Pairs</th><th className="num">Solved only by control</th>
-                <th className="num">Solved only by group</th><th className="num">p</th></tr>
+              <tr><th>Comparison</th><th className="num">Pairs</th><th className="num">Solved only by the second</th>
+                <th className="num">Solved only by the first</th><th className="num">p</th></tr>
             </thead>
             <tbody>
               {(detail?.tests ?? []).filter((t) => t.benchmark === selected).map((t) => (
@@ -199,6 +235,40 @@ function Tile({ k, v, s }: { k: string; v: ReactNode; s: string }) {
       <span className="k">{k}</span>
       <span className="v">{v}</span>
       <span className="s">{s}</span>
+    </div>
+  );
+}
+
+/** One bar per approach, with its interval. The approaches that share no facts or all of them are muted. */
+function ArmBars({ rows }: { rows: GroupRow[] }) {
+  const [ref, W] = useWidth<HTMLDivElement>(640, 260);
+  const stacked = W < 560; // the name goes above its bar
+  const left = stacked ? 0 : 220;
+  const row = stacked ? 56 : 42;
+  const H = rows.length * row + 4;
+  const x = d3.scaleLinear([0, 1], [left, W - 52]);
+  return (
+    <div className="panel-body" ref={ref}>
+      <svg width={W} height={H} role="img"
+           aria-label={rows.map((r) => `${armName(r)}: ${pct(r.convergence_success)}`).join("; ")}>
+        {rows.map((r, i) => {
+          const y = i * row + (stacked ? 20 : 6);
+          const v = r.convergence_success;
+          const mid = y + 13;
+          return (
+            <g key={r.group}>
+              <text x={stacked ? 0 : left - 12} y={stacked ? y - 6 : mid + 4} textAnchor={stacked ? "start" : "end"}
+                    fontSize={13} fill="var(--ink-2)">{armName(r)}</text>
+              <rect x={x(0)} y={y} width={x(1) - x(0)} height={26} rx={4} fill="var(--surface-2)" />
+              <rect x={x(0)} y={y} width={Math.max(2, x(v) - x(0))} height={26} rx={4}
+                    fill={r.cf_fraction === null && r.group !== "talk" ? "var(--axis)" : "var(--tag-revise)"} />
+              <line x1={x(r.convergence_ci[0])} x2={x(r.convergence_ci[1])} y1={mid} y2={mid}
+                    stroke="var(--ink)" strokeWidth={1.5} opacity={0.6} />
+              <text x={W - 44} y={mid + 5} fontSize={14} fontWeight={600} fill="var(--ink)">{pct(v)}</text>
+            </g>
+          );
+        })}
+      </svg>
     </div>
   );
 }
@@ -229,23 +299,23 @@ function ConvergenceChart({ series, rows }: { series: string[]; rows: (b: string
         </text>
         {series.map((b) => {
           const rs = rows(b);
-          const line = d3.line<GroupRow>().x((r) => x(r.cf_fraction)).y((r) => y(r.convergence_success))(rs) ?? "";
+          const line = d3.line<GroupRow>().x((r) => x(frac(r))).y((r) => y(r.convergence_success))(rs) ?? "";
           return (
             <g key={b}>
               {rs.map((r) => (
-                <line key={`ci${r.group}`} x1={x(r.cf_fraction)} x2={x(r.cf_fraction)} y1={y(r.convergence_ci[0])}
+                <line key={`ci${r.group}`} x1={x(frac(r))} x2={x(frac(r))} y1={y(r.convergence_ci[0])}
                       y2={y(r.convergence_ci[1])} stroke={SERIES[b]} strokeWidth={2} strokeLinecap="round" opacity={0.35} />
               ))}
               <path d={line} fill="none" stroke={SERIES[b]} strokeWidth={2} />
               {rs.map((r) => (
                 <g key={r.group}>
-                  <circle cx={x(r.cf_fraction)} cy={y(r.convergence_success)} r={14} fill="transparent"
+                  <circle cx={x(frac(r))} cy={y(r.convergence_success)} r={14} fill="transparent"
                           onMouseEnter={(e) => setHover({ b, r, x: e.clientX, y: e.clientY })}
                           onMouseLeave={() => setHover(null)} />
-                  <circle cx={x(r.cf_fraction)} cy={y(r.convergence_success)} r={5} fill={SERIES[b]}
+                  <circle cx={x(frac(r))} cy={y(r.convergence_success)} r={5} fill={SERIES[b]}
                           stroke="var(--surface)" strokeWidth={2} pointerEvents="none" />
                   {!labels && (
-                    <text x={x(r.cf_fraction)} y={y(r.convergence_success) - 12} textAnchor="middle" fontSize={12}
+                    <text x={x(frac(r))} y={y(r.convergence_success) - 12} textAnchor="middle" fontSize={12}
                           fill="var(--ink)" fontWeight={600}>{pct(r.convergence_success)}</text>
                   )}
                 </g>
@@ -363,12 +433,12 @@ function CostBars({ rows, tokens }: { rows: GroupRow[]; tokens: boolean }) {
   );
 }
 
-function GroupTable({ rows }: { rows: GroupRow[] }) {
+function GroupTable({ rows, named = false }: { rows: GroupRow[]; named?: boolean }) {
   return (
     <table className="data">
       <thead>
         <tr>
-          <th>CF share</th><th className="num">Trials</th><th className="num">Convergence</th>
+          <th>{named ? "Approach" : "CF share"}</th><th className="num">Trials</th><th className="num">Convergence</th>
           <th className="num">Consensus</th><th className="num">Accuracy</th><th className="num">Deadlocked</th>
           <th className="num">Recovered</th><th className="num">Ultra-Strong</th><th className="num">Strong</th>
           <th className="num">Messages</th><th className="num">Tokens</th>
@@ -377,7 +447,7 @@ function GroupTable({ rows }: { rows: GroupRow[] }) {
       <tbody>
         {rows.map((r) => (
           <tr key={r.group}>
-            <td>{share(r)}</td><td className="num">{r.trials}</td>
+            <td>{named ? armName(r) : share(r)}</td><td className="num">{r.trials}</td>
             <td className="num">{pct(r.convergence_success)} [{pct(r.convergence_ci[0])}–{pct(r.convergence_ci[1])}]</td>
             <td className="num">{pct(r.consensus)}</td><td className="num">{pct(r.accuracy)}</td>
             <td className="num">{pct(r.deadlock)}</td><td className="num">{pct(r.recovered)}</td>

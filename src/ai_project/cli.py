@@ -11,6 +11,7 @@ Command line: ``bb <command>``.
 
 import argparse
 import json
+import os
 import sys
 import textwrap
 import time
@@ -38,6 +39,20 @@ def _task(benchmark: str, task_id: str | None) -> tuple[Task, Benchmark]:
         return bench.load(1, seed=0)[0], bench
     except (KeyError, FileNotFoundError) as exc:
         raise SystemExit(str(exc)) from None
+
+
+def _decision(path: str) -> tuple[Task, Benchmark]:
+    """A decision described in a JSON file: question, options and each agent's private notes."""
+    from ai_project.benchmarks.custom import CustomDecision, custom_task
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+        task = custom_task(data["question"], data["options"], data.get("evidence", {}))
+    except KeyError as exc:
+        raise SystemExit(f"{path}: {exc} is missing") from None
+    except (OSError, ValueError, TypeError, AttributeError) as exc:
+        raise SystemExit(f"{path}: {exc}") from None
+    return task, CustomDecision(task)
 
 
 def _wrap(text: str, indent: int) -> str:
@@ -88,7 +103,11 @@ def print_transcript(session: Session, result) -> None:
 
 
 def cmd_run(args: argparse.Namespace) -> int:
-    task, bench = _task(args.benchmark, args.task_id)
+    if args.decision:
+        task, bench = _decision(args.decision)
+    else:
+        default = "architecture" if args.benchmark == "synthetic" else None
+        task, bench = _task(args.benchmark, args.task_id or default)
     provider = make_provider(args.provider, cache=args.cache, max_in_flight=args.concurrency)
     team = build_team(task, provider, tools=registry.tool_factory(bench), max_tool_calls=4)
     config = SessionConfig(
@@ -115,8 +134,18 @@ def cmd_serve(args: argparse.Namespace) -> int:
         from ai_project.server.app import create_app
     except ImportError:
         raise SystemExit('The server needs: pip install -e ".[server]"') from None
+    from ai_project.server.security import LOOPBACK, is_loopback
+    token = args.token or os.environ.get("BB_TOKEN") or None
+    if not is_loopback(args.host) and not token:
+        raise SystemExit(f"Serving on {args.host} lets other machines in, so it needs an access "
+                         "token: set BB_TOKEN, or pass --token")
+    hosts = [*LOOPBACK, *args.allowed_host] if is_loopback(args.host) or args.allowed_host else None
     print(f"Serving on http://{args.host}:{args.port}  (runs in {args.runs})")
-    app = create_app(args.runs, experiments_root=args.experiments)
+    if token:
+        print("Access token on: open /?token=<your token> once in each browser")
+    app = create_app(args.runs, experiments_root=args.experiments, token=token,
+                     allowed_hosts=hosts, extra_providers=args.allow_provider,
+                     sessions_per_minute=args.sessions_per_minute, max_running=args.max_running)
     uvicorn.run(app, host=args.host, port=args.port, log_level="warning")
     return 0
 
@@ -209,9 +238,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     run = sub.add_parser("run", help="run one session and print its transcript")
     run.add_argument("--benchmark", default="synthetic", choices=registry.names())
-    run.add_argument("--task-id", default="architecture",
-                     help="task id (synthetic: 'architecture' or 'syn-s<seed>-<index>'); "
-                          "omit for the benchmark's first task")
+    run.add_argument("--task-id", default=None,
+                     help="task id, e.g. 'architecture' or 'hp-s0-003' (default: the "
+                          "benchmark's first task)")
+    run.add_argument("--decision", default=None, metavar="FILE",
+                     help="run your own decision from a JSON file "
+                          "(see examples/decision.json)")
     run.add_argument("--provider", default="mock", help=PROVIDER_HELP)
     run.add_argument("--cf", nargs="*", default=[], metavar="AGENT",
                      help="counterfactual-capable agents")
@@ -232,6 +264,16 @@ def build_parser() -> argparse.ArgumentParser:
     serve.add_argument("--runs", default="runs", help="directory for session logs and caches")
     serve.add_argument("--experiments", default="runs/experiments",
                        help="where bb ablate writes experiment runs")
+    serve.add_argument("--token", default=None,
+                       help="access token every request must carry (or set BB_TOKEN)")
+    serve.add_argument("--allowed-host", action="append", default=[], metavar="NAME",
+                       help="host name the server answers to, e.g. demo.example.org (repeatable)")
+    serve.add_argument("--allow-provider", action="append", default=[], metavar="SPEC",
+                       help="offer a model besides those found on this machine, e.g. "
+                            "openai:<model>@<url> (repeatable)")
+    serve.add_argument("--sessions-per-minute", type=int, default=30,
+                       help="new sessions per client address (0: no limit)")
+    serve.add_argument("--max-running", type=int, default=8, help="sessions running at once")
     serve.set_defaults(func=cmd_serve)
 
     fetch = sub.add_parser("fetch", help="download benchmark data into $BB_DATA_DIR (data/)")

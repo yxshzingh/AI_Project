@@ -8,8 +8,8 @@
 |---|---|---|---|
 | GET | `/api/health` | | `{"status": "ok"}` |
 | GET | `/api/catalog` | | benchmarks, each with `available` and its first tasks (id, question, options, domain, roles, and each role's private `evidence` where the task has any) |
-| GET | `/api/providers` | | providers reachable now: `mock`, plus models found on Ollama and vLLM |
-| POST | `/api/sessions` | `benchmark`, `task_id`, `provider`, `cf_agents`, `pace`, `max_messages`, `reject_after`, `max_concurrent_agents`, `apply`, `start_paused` | session summary (`id`, `state`, `paused`, `status`, …) |
+| GET | `/api/providers` | | the providers a session may use: `mock`, models found on Ollama and vLLM, and those given to `--allow-provider` |
+| POST | `/api/sessions` | `custom` (see below) or `benchmark`, `task_id`, `provider`, `cf_agents`, `pace`, `max_messages`, `reject_after`, `max_concurrent_agents`, `apply`, `start_paused` | session summary (`id`, `state`, `paused`, `status`, …) |
 | GET | `/api/sessions` | | live sessions, then stored ones |
 | GET | `/api/sessions/{id}` | | summary; `result` once finished |
 | GET | `/api/sessions/{id}/events` | `since` (seq) | board events after `since` |
@@ -17,6 +17,37 @@
 | POST | `/api/sessions/{id}/control` | `{"action": "pause" \| "resume" \| "step" \| "stop"}` | summary |
 | GET | `/api/experiments` | | runs that have a `summary.json` |
 | GET | `/api/experiments/{name}` | | `{name, meta, groups: [...], tests: [...]}` (see [experiments.md](experiments.md)) |
+
+### Your own decision
+
+`custom` replaces `benchmark` and `task_id`:
+
+```json
+{"custom": {
+   "question": "Which laptop should we buy?",
+   "options": ["Aero 14", "Forge 16"],
+   "evidence": {
+     "analyst": {"scores": {"Aero 14": 0.9, "Forge 16": 0.75}},
+     "critic": {"objections": {"Aero 14": "the screen is too small"}}}},
+ "provider": "mock", "cf_agents": ["analyst"]}
+```
+
+Two to six options; the agents are `analyst`, `critic` and `specialist`; ratings go from 0 to 1.
+The result's `score` says whether the team reached the best option on everyone's notes together.
+
+### Who may call it
+
+| Rule | Default | Change it with |
+|---|---|---|
+| Access token, as `Authorization: Bearer …` or the cookie set by opening `/?token=…` | none on this machine, required when serving other machines | `BB_TOKEN` or `--token` |
+| A session may only name an offered provider | `mock` and local models | `--allow-provider SPEC` |
+| Host names answered | this machine's | `--allowed-host NAME` |
+| New sessions per client address | 30 a minute | `--sessions-per-minute N` |
+| Sessions running at once | 8, each for at most an hour | `--max-running N` |
+| Request body | 32 KB | – |
+
+Requests from other websites are refused. Behind a reverse proxy every visitor shares one client
+address, so set the rate limit there.
 
 ## WebSocket `/ws/sessions/{id}`
 

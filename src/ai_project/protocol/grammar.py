@@ -18,7 +18,7 @@ Checks, in order:
    first reply its previous position is its current output, so ``changed``
    must be false. Explanation agreement is the agent's own judgment and is
    not second-guessed.
-5. Tag: must equal ``expected_tag(j, judgment, reject_after)``.
+5. Tag: must equal ``expected_tag(j, judgment, reject_after, adopts)``.
 6. RATIFY content: the spec defines RATIFY as aligning with the board's
    prediction and explanation, so with listed options a RATIFY must carry the
    peer's prediction. (Algorithm 1 alone would allow "RATIFY A" in reply to B
@@ -56,6 +56,12 @@ class GrammarContext:
     peer: Position | None
     own: Position | None
     options: tuple[str, ...] = ()
+
+
+    def adopts(self, prediction: str) -> bool:
+        """True if ``prediction`` moves the sender from another option to the peer's."""
+        return (bool(self.options) and self.own is not None and self.peer is not None
+                and prediction == self.peer.prediction != self.own.prediction)
 
 
 @dataclass(frozen=True)
@@ -129,7 +135,8 @@ class PXPGrammar:
                     )
                 )
 
-        expected = expected_tag(ctx.j, judgment, self.reject_after)
+        expected = expected_tag(ctx.j, judgment, self.reject_after,
+                                ctx.adopts(message.prediction))
         if message.tag != expected:
             errors.append(
                 Violation(
@@ -150,7 +157,8 @@ class PXPGrammar:
 
     def expected(self, ctx: GrammarContext, message: PXPMessage) -> PXPTag:
         """Tag the grammar would require for ``message`` in ``ctx``."""
-        return expected_tag(ctx.j, message.judgment, self.reject_after)
+        return expected_tag(ctx.j, message.judgment, self.reject_after,
+                            ctx.adopts(message.prediction))
 
     @staticmethod
     def _structure(message: PXPMessage) -> list[Violation]:
