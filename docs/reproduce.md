@@ -1,7 +1,8 @@
 # Reproducing the project
 
 There are four levels. Levels 1 and 2 need no model, no GPU and no data download, and take a few
-minutes. Level 3 reproduces the reported language-model run. Level 4 is the full 2,000-session
+minutes. Level 3 reproduces the course project's language-model run. The newer split-information
+experiment needs only Ollama: see [its section](#the-split-information-experiment). Level 4 is the full 2,000-session
 design.
 
 | Level | What it shows | Needs | Time |
@@ -45,7 +46,8 @@ What to expect:
 - **`bb run --cf critic`:** nothing the critic changes helps, and the session ends
   `status DEADLOCK`.
 - **`bb ablate … mock-synthetic.toml`:**
-  - It prints the pipeline-check table above (`cf0 0.49 … cf100 0.54`) and the McNemar tests.
+  - It prints one line per group (convergence success `cf0 0.49`, `cf33 0.56`, `cf67 0.63`,
+    `cf100 0.71`) and the McNemar tests. See [experiments.md](experiments.md#scripted-runs).
   - It writes `runs/experiments/mock-synthetic/`: `summary.json`, `groups.csv`, `trials.jsonl`,
     `figures/` and `tables/`.
 
@@ -73,6 +75,22 @@ bb serve                               # then open http://127.0.0.1:8765
 
 For development, `cd web && npm run dev` serves the UI on http://127.0.0.1:5173 with hot reload,
 proxied to `bb serve`. See [web/README.md](../web/README.md).
+
+## The split-information experiment
+
+This is the experiment in the [README](../README.md). It needs Ollama but no GPU, no Docker and no
+downloads besides the model (4.6 GB). It took about an hour and a half on a 4-core cloud
+machine with 16 GB. The model server's memory use grew during the run until it was stopped and
+restarted by the system, so leave it some room.
+
+```bash
+OLLAMA_NUM_PARALLEL=4 ollama serve            # in its own terminal
+ollama pull gemma4:e2b
+bb ablate experiments/configs/hidden-profile.toml        # resumable
+bb check  runs/experiments/hidden-profile-gemma4-e2b
+bb report runs/experiments/hidden-profile-gemma4-e2b
+bb ablate experiments/configs/hidden-profile-mock.toml   # the same with scripted agents, seconds
+```
 
 ## Level 3: the reported language-model run
 
@@ -139,7 +157,8 @@ bb report runs/experiments/ablation-qwen2.5-7b
 | Command | Does |
 |---|---|
 | `bb run [--cf AGENT …] [--provider SPEC] [--task-id ID]` | Runs one session and prints the transcript. The default is the synthetic `architecture` task with the mock. |
-| `bb serve [--port 8765] [--runs runs] [--experiments DIR]` | Starts the API and the web UI. |
+| `bb run --decision FILE` | The same for your own decision; copy [`examples/decision.json`](../examples/decision.json). |
+| `bb serve [--port 8765] [--runs runs] [--experiments DIR]` | Starts the API and the web UI, for this machine only. To open it to others, see [api.md](api.md). |
 | `bb fetch mscore kramabench medagentbench` | Downloads benchmark data into `data/` (or `$BB_DATA_DIR`). |
 | `bb ablate CONFIG [--out DIR] [--restart]` | Runs an experiment and resumes unfinished ones. Results go to `runs/experiments/<name>/`. |
 | `bb check RUN_DIR` | Runs health checks (crashed trials, failed sessions, grader errors, missing token counts) and prints OK or the problems. |
@@ -157,12 +176,39 @@ Provider specs are:
 | File | Design | Model |
 |---|---|---|
 | `mock-synthetic.toml` | 4 × 500 synthetic tasks | scripted agents (no model) |
+| `hidden-profile.toml` | 5 approaches × 24 split-information decisions | Gemma 4 E2B via Ollama |
+| `hidden-profile-mock.toml` | 5 approaches × 300 of the same kind | scripted agents (no model) |
 | `ablation-quick-ollama.toml` | 4 × 25 (10 MSCoRe, 5 KramaBench, 10 MedAgentBench), **the reported run** | Qwen2.5-7B via Ollama |
 | `ablation.toml` | 4 × 500 (300 / 100 / 100), the full design | Qwen2.5-7B bf16 via vLLM |
 | `ablation-ollama.toml` | 4 × 500, the same design | Qwen2.5-7B via Ollama |
 | `smoke.toml`, `smoke-ollama.toml` | 2 groups × 10 tasks, a check before a long run | vLLM / Ollama |
 
-Settings shared by every design:
+Settings shared by the course project's designs (the split-information configs state their own):
 - **Seed and decoding:** seed 0, temperature 0.
 - **Session:** a 12-message budget, `REJECT` allowed from message 4, a consensus threshold of 0.75,
   at most 2 interventions per session, and up to 4 tool calls per turn.
+
+## Result files
+
+`results/ablation-quick-ollama-qwen2.5-7b/` holds:
+
+| File | Contents |
+|---|---|
+| `meta.json` | the full configuration, the model and provider settings, the commit of the code and the start time |
+| `summary.json` | every metric per group and benchmark, with confidence intervals, plus the McNemar tests |
+| `groups.csv` | the same per-group metrics as a table |
+| `trials.jsonl.gz` | one line per session: answer, score, status, tags, intelligibility, tokens and interventions |
+| `health.txt` | the `bb check` output |
+| `figures/`, `tables/` | the plots and the LaTeX table from `bb report` |
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `bb` is not recognized (Windows) | Activate the environment (`.venv\Scripts\activate`) or use `python -m ai_project.cli …`. |
+| In Windows cmd, a path with `$HOME` creates a folder named `$HOME` | `$HOME` is PowerShell syntax; in cmd use `%USERPROFILE%`. |
+| Port 8765 is in use | `bb serve --port 8766`. |
+| Analytics says "No experiment results yet" | Run Level 1's `bb ablate`, or start the server with `bb serve --experiments results`. |
+| `bb check` reports MedAgentBench grader errors | The FHIR server is down: `docker compose up -d fhir`, then rerun the same `bb ablate` command (it resumes). |
+| `refsol.py missing` | Download it as described in Level 3, step 4. |
+| Ollama runs out of memory (8 GB machines) | Use `OLLAMA_NUM_PARALLEL=1`, and set `workers = 1` and `max_in_flight = 1` in a copy of the config. |

@@ -1,0 +1,6 @@
+group,cf_fraction,benchmark,trials,errors,convergence_success,consensus,accuracy,score_mean,deadlock,recovered,messages_mean,tokens_mean,tokens_ci,live_tokens_mean,sandbox_tokens_mean,calls_mean,ultra_strong,strong,one_way,none
+cf0,0.0,hidden-profile,300,0,0.0,0.0,0.0,0.0,1.0,0.0,4.37,,,,,4.37,0.0,0.0,0.0,1.0
+cf100,1.0,hidden-profile,300,0,0.51,0.51,0.51,0.51,1.0,0.51,8.443333333333333,,,,,33.593333333333334,0.0,0.0,0.07333333333333333,0.9266666666666666
+single,,hidden-profile,300,0,1.0,1.0,1.0,1.0,0.0,0.0,1.0,,,,,1.0,0.0,0.0,0.0,1.0
+talk,,hidden-profile,300,0,0.0,0.0,0.0,0.0,0.0,0.0,20.0,,,,,20.0,0.0,0.0,0.0,1.0
+vote,,hidden-profile,300,0,0.26,1.0,0.26,0.26,0.0,0.0,3.0,,,,,3.0,0.0,0.0,0.0,1.0

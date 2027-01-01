@@ -1,0 +1,53 @@
+{
+  "config": {
+    "name": "hidden-profile-gemma4-e2b",
+    "provider": "ollama:gemma4:e2b",
+    "seed": 2027,
+    "fractions": [
+      0.0,
+      1.0
+    ],
+    "baselines": [
+      "single",
+      "vote",
+      "talk"
+    ],
+    "workers": 4,
+    "max_in_flight": 4,
+    "cache": true,
+    "benchmarks": [
+      {
+        "name": "hidden-profile",
+        "n": 24,
+        "options": {}
+      }
+    ],
+    "session": {
+      "max_messages": 16,
+      "reject_after": 3,
+      "tau": 0.75,
+      "max_interventions": 1,
+      "messages_per_agent": 1,
+      "max_candidates": 2,
+      "apply": "both"
+    }
+  },
+  "provider": {
+    "name": "ollama",
+    "deterministic": false,
+    "model": "gemma4:e2b",
+    "host": "http://127.0.0.1:11434",
+    "seed": 0,
+    "temperature": 0.0,
+    "num_ctx": 8192,
+    "constrained": true,
+    "max_tokens": 1000,
+    "cache": "/tmp/exp/hidden-profile-gemma4-e2b/cache.sqlite",
+    "max_in_flight": 4,
+    "retries": 3
+  },
+  "trials": 120,
+  "version": "0.2.0",
+  "git_commit": "5ff3055a3f31701bb8492c322e8070adc971215b",
+  "started": "2027-01-01T22:05:32"
+}

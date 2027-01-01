@@ -1,0 +1,3 @@
+hidden-profile-mock: 1500 trials of 1500, provider mock
+  hidden-profile 1500 trials  ANSWERED 600, CONSENSUS 153, DEADLOCK 447, RUNNING 300  format errors/session 0.0  failed sessions 0  grader errors 0  judge fallbacks 0
+OK

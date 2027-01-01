@@ -1,5 +1,119 @@
 # Experiments
 
+There are two studies, and they answer different questions.
+
+| | [Split information](#split-information-2027) (2027) | [Share of agents that can replay](#question) (course project, 2026) |
+|---|---|---|
+| Question | Does talking, and then replaying, help when the facts are split between agents? | Does the share of agents that can replay matter on three public benchmarks? |
+| Decisions | generated, every agent holds different facts | MSCoRe, KramaBench, MedAgentBench; every agent has the same information |
+| Compared with | one agent, majority vote, a team that keeps talking | the team without replay |
+| Outcome | a team that keeps talking matched one agent with every fact; replay helped less and cost more | no deadlock occurred, so replay never ran |
+
+## Split information (2027)
+
+### Design
+
+Every decision has four options. The team should pick the option with the highest benefit rating
+that no fact rules out. `finance` knows the ratings. `compliance` and `engineering` each know one fact
+that rules out one of the two best-rated options. The answer is always the option rated third, and
+no agent can work it out alone. This is the hidden-profile design from research on group decisions
+(Stasser and Titus, 1985).
+
+| Approach | What happens |
+|---|---|
+| `single` | one agent gets every fact and answers once; shows what the model can do when nothing is split |
+| `vote` | three agents answer once from their own facts; the majority wins |
+| `cf0` | the team discusses; the first `REJECT` ends the session in a deadlock |
+| `talk` | the same team, but no objection ends the session; it stops at agreement or after 16 messages |
+| `cf100` | like `cf0`, but on a deadlock every agent can replay; the best alternative is applied, once |
+
+- **Model:** Gemma 4 E2B through Ollama 0.40.26 on a 4-core cloud machine without a GPU,
+  temperature 0.
+- **Decisions:** 24, seed 2027, the same for every approach.
+- **Replay settings:** each agent reconsiders its latest message and tries two alternatives.
+- **Trial runs** used other decisions (seed 1). Model, prompts and settings were fixed before this run.
+- **Config:** [`hidden-profile.toml`](../experiments/configs/hidden-profile.toml).
+
+### Results
+
+Run `hidden-profile-gemma4-e2b`, files in
+[`results/hidden-profile-gemma4-e2b/`](../results/hidden-profile-gemma4-e2b/).
+
+| Approach | Right answers of 24 | 95% interval | Agreed on a wrong answer | Model calls | Tokens |
+|---|---|---|---|---|---|
+| `vote` | 6 (25%) | 12–45% | 18 | 3.0 | 1,828 |
+| `cf0` | 4 (17%) | 7–36% | 1 | 5.0 | 4,357 |
+| `talk` | 12 (50%) | 31–69% | 11 | 11.0 | 11,772 |
+| `cf100` | 8 (33%) | 18–53% | 4 | 19.0 | 19,342 |
+| `single` | 13 (54%) | 35–72% | 11 | 1.0 | 705 |
+
+Calls and tokens are means per decision. Guessing would be right 25% of the time. For `vote` and
+`single` the fourth column counts every wrong answer.
+
+| Exact McNemar test | Only the first was right | Only the second was right | p |
+|---|---|---|---|
+| `cf100` against `cf0` | 4 | 0 | 0.125 |
+| `cf100` against `talk` | 2 | 6 | 0.289 |
+| `talk` against `cf0` | 8 | 0 | 0.008 |
+| `single` against `cf0` | 11 | 2 | 0.022 |
+| `vote` against `cf0` | 5 | 3 | 0.727 |
+
+The p-values are not corrected for making five comparisons. With a Bonferroni correction only
+`talk` against `cf0` stays below 0.05 (0.04).
+
+**What it shows**
+
+- **Split information makes agents disagree.** 19 of 24 sessions reached a deadlock. In the course
+  project's run none did.
+- **Replay broke some deadlocks.** In 14 of the 19 an alternative earned credit and was applied. 7 of
+  those then reached agreement, 4 on the right answer and 3 on a wrong one. The gain over `cf0` is not
+  statistically significant.
+- **Ending at the first `REJECT` is what hurts.** Without that rule (`talk`) the team agreed in 23 of
+  24 sessions and was right in 12. That is no proof that `talk` beats replay (p = 0.29), but there is no
+  evidence here that replay is worth its extra cost.
+- **Credit rewards agreement, not correctness.** See
+  [counterfactual.md](counterfactual.md#what-credit-does-not-measure).
+
+**What it does not show.** One small model, 24 decisions, one kind of generated task, and a single
+replay per session with two alternatives per agent. A stronger model, or credit that checks the
+facts on the board, could come out differently.
+
+**When.** 1 January 2027, 20:36 to 22:05 UTC. `meta.json` shows 22:05, when the run was resumed for the
+two sessions below.
+
+**One interruption.** The model server ran out of memory near the end, and one request in each of two
+`cf100` sessions (decisions 021 and 023) failed. Both sessions were run again. They took the same path
+and ended the same way, in a deadlock, so no result changed. The very short run times recorded for those
+two come from the response cache.
+
+### Scripted runs
+
+The same code with scripted agents, which follow fixed rules and never accept an option that their own facts
+rule out. These numbers check the mechanism. They say nothing about language models.
+
+| 300 split-information decisions | `vote` | `cf0` | `talk` | `cf100` | `single` |
+|---|---|---|---|---|---|
+| Right answer | 0.26 | 0.00 | 0.00 | 0.51 | 1.00 |
+| Model calls per decision | 3.0 | 4.4 | 20.0 | 33.6 | 1.0 |
+
+Scripted agents do not change their minds just because they hear more, so `talk` cannot help them.
+
+| 500 synthetic decisions (`mock-synthetic.toml`) | 0% | 33% | 67% | 100% |
+|---|---|---|---|---|
+| Right answer agreed | 0.49 | 0.56 | 0.63 | 0.71 |
+| Deadlocks recovered | 0.00 | 0.14 | 0.28 | 0.43 |
+
+These are higher than in the course report (0.49, 0.50, 0.53, 0.54), because agreement reached
+through different messages is no longer counted as a deadlock. See the
+[improvement log](IMPROVEMENT_LOG.md).
+
+---
+
+# The course project's study
+
+Everything below describes the run of 24 November 2026, made with the code as it was then. Its
+prompts and protocol details have changed since, and it has not been run again.
+
 ## Question
 
 Does giving a share of the agents counterfactual capability change how often a PXP blackboard

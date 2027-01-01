@@ -132,3 +132,28 @@ Session.run():
     → SessionResult: status, answer, score, intelligibility (whole session and after the
       intervention), tokens per phase, interventions, collisions, format errors
 ```
+
+## Repository layout
+
+```
+src/ai_project/
+  protocol/        PXP messages, grammar (Algorithm 1), intelligibility
+  blackboard/      event-sourced board, stores (memory, JSON lines, Redis)
+  scheduler/       scheduler, priority arbiter, consensus
+  deadlock/        deadlock rules
+  agents/          agent pipeline, AGENT procedure, team builder, tools
+  llm/             providers, broker, cache, prompt matrix, personas and schemas, parser
+  counterfactual/  sandbox replay, credit assignment, intervention
+  benchmarks/      hidden profile, your own decision, synthetic, MSCoRe, KramaBench, MedAgentBench, scoring, fetch
+  experiments/     ablation runner, comparison approaches, analysis, plots
+  server/          FastAPI app, live sessions, access limits
+  session.py       one session end to end
+  cli.py           bb run | serve | fetch | ablate | check | report
+web/               React + TypeScript + D3 UI, and the recorded demo
+experiments/configs/   experiment configurations (listed in reproduce.md)
+results/           committed experiment results
+paper/             project report (LaTeX source and PDF)
+docker-compose.yml, docker/   vLLM, FHIR server, Redis, code sandbox image
+scripts/           gpu_runbook.md, export_demo.py, export_ui_fixture.py
+tests/             mirrors src/; CI runs them on every pull request
+```

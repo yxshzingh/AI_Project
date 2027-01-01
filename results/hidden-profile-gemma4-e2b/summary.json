@@ -1,0 +1,250 @@
+{
+  "name": "hidden-profile-gemma4-e2b",
+  "meta": {
+    "config": {
+      "name": "hidden-profile-gemma4-e2b",
+      "provider": "ollama:gemma4:e2b",
+      "seed": 2027,
+      "fractions": [
+        0.0,
+        1.0
+      ],
+      "baselines": [
+        "single",
+        "vote",
+        "talk"
+      ],
+      "workers": 4,
+      "max_in_flight": 4,
+      "cache": true,
+      "benchmarks": [
+        {
+          "name": "hidden-profile",
+          "n": 24,
+          "options": {}
+        }
+      ],
+      "session": {
+        "max_messages": 16,
+        "reject_after": 3,
+        "tau": 0.75,
+        "max_interventions": 1,
+        "messages_per_agent": 1,
+        "max_candidates": 2,
+        "apply": "both"
+      }
+    },
+    "provider": {
+      "name": "ollama",
+      "deterministic": false,
+      "model": "gemma4:e2b",
+      "host": "http://127.0.0.1:11434",
+      "seed": 0,
+      "temperature": 0.0,
+      "num_ctx": 8192,
+      "constrained": true,
+      "max_tokens": 1000,
+      "cache": "/tmp/exp/hidden-profile-gemma4-e2b/cache.sqlite",
+      "max_in_flight": 4,
+      "retries": 3
+    },
+    "trials": 120,
+    "version": "0.2.0",
+    "git_commit": "5ff3055a3f31701bb8492c322e8070adc971215b",
+    "started": "2027-01-01T22:05:32"
+  },
+  "groups": [
+    {
+      "group": "cf0",
+      "cf_fraction": 0.0,
+      "benchmark": "hidden-profile",
+      "trials": 24,
+      "errors": 0,
+      "convergence_success": 0.16666666666666666,
+      "convergence_ci": [
+        0.06678568000728924,
+        0.3585347038786943
+      ],
+      "consensus": 0.20833333333333334,
+      "accuracy": 0.16666666666666666,
+      "score_mean": 0.16666666666666666,
+      "deadlock": 0.7916666666666666,
+      "recovered": 0.0,
+      "messages_mean": 5.041666666666667,
+      "tokens_mean": 4356.625,
+      "tokens_ci": [
+        3526.375,
+        5520.583333333333
+      ],
+      "live_tokens_mean": 4356.625,
+      "sandbox_tokens_mean": null,
+      "calls_mean": 5.041666666666667,
+      "ultra_strong": 0.0,
+      "strong": 0.0,
+      "one_way": 0.20833333333333334,
+      "none": 0.7916666666666666
+    },
+    {
+      "group": "cf100",
+      "cf_fraction": 1.0,
+      "benchmark": "hidden-profile",
+      "trials": 24,
+      "errors": 0,
+      "convergence_success": 0.3333333333333333,
+      "convergence_ci": [
+        0.17971978688379642,
+        0.5329404050591954
+      ],
+      "consensus": 0.5,
+      "accuracy": 0.3333333333333333,
+      "score_mean": 0.3333333333333333,
+      "deadlock": 0.7916666666666666,
+      "recovered": 0.3684210526315789,
+      "messages_mean": 7.5,
+      "tokens_mean": 19341.541666666668,
+      "tokens_ci": [
+        15979.291666666666,
+        22756.333333333332
+      ],
+      "live_tokens_mean": 7216.958333333333,
+      "sandbox_tokens_mean": 15315.263157894737,
+      "calls_mean": 19.0,
+      "ultra_strong": 0.0,
+      "strong": 0.0,
+      "one_way": 0.25,
+      "none": 0.75
+    },
+    {
+      "group": "single",
+      "cf_fraction": null,
+      "benchmark": "hidden-profile",
+      "trials": 24,
+      "errors": 0,
+      "convergence_success": 0.5416666666666666,
+      "convergence_ci": [
+        0.35074553553106635,
+        0.7210894164831857
+      ],
+      "consensus": 1.0,
+      "accuracy": 0.5416666666666666,
+      "score_mean": 0.5416666666666666,
+      "deadlock": 0.0,
+      "recovered": 0.0,
+      "messages_mean": 1.0,
+      "tokens_mean": 705.2083333333334,
+      "tokens_ci": [
+        695.875,
+        713.9166666666666
+      ],
+      "live_tokens_mean": 705.2083333333334,
+      "sandbox_tokens_mean": null,
+      "calls_mean": 1.0,
+      "ultra_strong": 0.0,
+      "strong": 0.0,
+      "one_way": 0.0,
+      "none": 1.0
+    },
+    {
+      "group": "talk",
+      "cf_fraction": null,
+      "benchmark": "hidden-profile",
+      "trials": 24,
+      "errors": 0,
+      "convergence_success": 0.5,
+      "convergence_ci": [
+        0.31427131627763083,
+        0.6857286837223692
+      ],
+      "consensus": 0.9583333333333334,
+      "accuracy": 0.5,
+      "score_mean": 0.5,
+      "deadlock": 0.0,
+      "recovered": 0.0,
+      "messages_mean": 11.0,
+      "tokens_mean": 11772.375,
+      "tokens_ci": [
+        10607.166666666666,
+        13072.958333333334
+      ],
+      "live_tokens_mean": 11772.375,
+      "sandbox_tokens_mean": null,
+      "calls_mean": 11.0,
+      "ultra_strong": 0.0,
+      "strong": 0.0,
+      "one_way": 0.20833333333333334,
+      "none": 0.7916666666666666
+    },
+    {
+      "group": "vote",
+      "cf_fraction": null,
+      "benchmark": "hidden-profile",
+      "trials": 24,
+      "errors": 0,
+      "convergence_success": 0.25,
+      "convergence_ci": [
+        0.1199920347934233,
+        0.4489982531210644
+      ],
+      "consensus": 1.0,
+      "accuracy": 0.25,
+      "score_mean": 0.25,
+      "deadlock": 0.0,
+      "recovered": 0.0,
+      "messages_mean": 3.0,
+      "tokens_mean": 1828.2916666666667,
+      "tokens_ci": [
+        1824.125,
+        1832.375
+      ],
+      "live_tokens_mean": 1828.2916666666667,
+      "sandbox_tokens_mean": null,
+      "calls_mean": 3.0,
+      "ultra_strong": 0.0,
+      "strong": 0.0,
+      "one_way": 0.0,
+      "none": 1.0
+    }
+  ],
+  "tests": [
+    {
+      "comparison": "cf100 vs cf0",
+      "benchmark": "hidden-profile",
+      "pairs": 24,
+      "b": 0,
+      "c": 4,
+      "p_value": 0.125
+    },
+    {
+      "comparison": "single vs cf0",
+      "benchmark": "hidden-profile",
+      "pairs": 24,
+      "b": 2,
+      "c": 11,
+      "p_value": 0.0224609375
+    },
+    {
+      "comparison": "talk vs cf0",
+      "benchmark": "hidden-profile",
+      "pairs": 24,
+      "b": 0,
+      "c": 8,
+      "p_value": 0.0078125
+    },
+    {
+      "comparison": "vote vs cf0",
+      "benchmark": "hidden-profile",
+      "pairs": 24,
+      "b": 3,
+      "c": 5,
+      "p_value": 0.7265625
+    },
+    {
+      "comparison": "cf100 vs talk",
+      "benchmark": "hidden-profile",
+      "pairs": 24,
+      "b": 6,
+      "c": 2,
+      "p_value": 0.2890625
+    }
+  ]
+}

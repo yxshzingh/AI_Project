@@ -1,0 +1,3 @@
+hidden-profile-gemma4-e2b: 120 trials of 120, provider ollama:gemma4:e2b
+  hidden-profile  120 trials  ANSWERED 48, CONSENSUS 40, DEADLOCK 31, RUNNING 1  format errors/session 0.0  failed sessions 0  grader errors 0  judge fallbacks 0
+OK
