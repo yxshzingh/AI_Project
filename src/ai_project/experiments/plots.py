@@ -5,6 +5,8 @@ Figures and LaTeX tables for an ablation run (``bb report``; needs ``pip install
                                 one line per benchmark plus the pooled result, 95% Wilson intervals
     figures/intelligibility.svg share of sessions at each intelligibility level, per group
     figures/tokens.svg          mean tokens per instance, live board vs counterfactual sandbox
+    figures/comparison.svg      accuracy of every approach, when the run has baselines (single,
+                                vote, talk) to compare the team with, 95% Wilson intervals
     tables/groups.tex           the main metrics per group and benchmark
 
 Colours: benchmarks use the first three slots of the validated categorical palette (blue,
@@ -20,9 +22,10 @@ MUTED = "#898781"
 GRID = "#e1e0d9"
 SURFACE = "#fcfcfb"
 SERIES = {"mscore": "#2a78d6", "kramabench": "#eb6834", "medagentbench": "#1baf7a",
-          "synthetic": "#4a3aa7"}
+          "synthetic": "#4a3aa7", "hidden-profile": "#2a78d6"}
 NAMES = {"mscore": "MSCoRe", "kramabench": "KramaBench", "medagentbench": "MedAgentBench",
-         "synthetic": "Synthetic", "all": "All benchmarks"}
+         "synthetic": "Synthetic",
+         "hidden-profile": "Split information", "all": "All benchmarks"}
 LEVEL_COLORS = {"none": "#cde2fb", "one_way": "#86b6ef", "strong": "#2a78d6",
                 "ultra_strong": "#0d366b"}
 LEVEL_NAMES = {"none": "None", "one_way": "One-Way", "strong": "Strong",
@@ -54,7 +57,8 @@ def _style(plt: Any) -> None:
 
 def _rows(summary: dict[str, Any], benchmark: str) -> list[dict[str, Any]]:
     rows = [r for r in summary["groups"] if r["benchmark"] == benchmark]
-    return sorted(rows, key=lambda r: r["cf_fraction"])
+    return sorted((r for r in rows if r["cf_fraction"] is not None),
+                  key=lambda r: r["cf_fraction"])
 
 
 def _pooled(summary: dict[str, Any]) -> list[dict[str, Any]]:
@@ -67,7 +71,8 @@ def convergence(summary: dict[str, Any], out: Path, plt: Any) -> Path:
 
     fig, ax = plt.subplots(figsize=(6.4, 3.8))
     ax.set_axisbelow(True)
-    series = [b for b in ("mscore", "kramabench", "medagentbench", "synthetic", "all")
+    series = [b for b in ("mscore", "kramabench", "medagentbench", "synthetic",
+                          "hidden-profile", "all")
               if _rows(summary, b)]
     handles, ends = [], []
     for bench in series:
@@ -99,6 +104,46 @@ def convergence(summary: dict[str, Any], out: Path, plt: Any) -> Path:
     if len(handles) > 1:
         ax.legend(handles=handles, loc="upper left", fontsize=8.5, ncols=2)
     path = out / "convergence.svg"
+    fig.tight_layout()
+    fig.savefig(path)
+    fig.savefig(path.with_suffix(".png"), dpi=200)
+    plt.close(fig)
+    return path
+
+
+def _approach(row: dict[str, Any]) -> tuple[int, str]:
+    """Reading order and plain name of a group in the comparison figure."""
+    if row["cf_fraction"]:
+        who = "" if row["cf_fraction"] == 1 else f" ({round(100 * row['cf_fraction'])}% of agents)"
+        return 3, f"Team, can replay after a deadlock{who}"
+    return {"cf0": (1, "Team, stops at a deadlock"), "talk": (2, "Team, just keeps talking"),
+            "vote": (0, "Three agents, majority vote"),
+            "single": (4, "One agent told everything")}[row["group"]]
+
+
+def comparison(summary: dict[str, Any], out: Path, plt: Any) -> Path | None:
+    """Accuracy per approach. Highlights the replaying team; the rest is context in grey."""
+    rows = [r for r in summary["groups"] if r["benchmark"] == "all"] or summary["groups"]
+    if all(r["cf_fraction"] is not None for r in rows):
+        return None
+    rows = sorted(rows, key=lambda r: (_approach(r)[0], r["cf_fraction"] or 0))
+    fig, ax = plt.subplots(figsize=(7.2, 0.62 * len(rows) + 1.0))
+    ax.set_axisbelow(True)
+    for i, r in enumerate(rows):
+        lo, hi = r["convergence_ci"]
+        ax.barh(i, r["convergence_success"], height=0.58,
+                color=SERIES["mscore"] if r["cf_fraction"] else "#c3c2b7")
+        ax.hlines(i, lo, hi, color=INK_2, linewidth=1)
+        ax.text(1.03, i, f"{r['convergence_success']:.0%}", va="center", color=INK, fontsize=10)
+    ax.set_yticks(range(len(rows)), [_approach(r)[1] for r in rows], color=INK)
+    ax.tick_params(axis="y", length=0)
+    ax.invert_yaxis()
+    ax.set_xlim(0, 1)
+    ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:.0%}"))
+    ax.grid(axis="y", visible=False)
+    ax.grid(axis="x", visible=True)
+    ax.set_xlabel(f"Decisions answered correctly (n = {rows[0]['trials']} each, 95% interval)")
+    path = out / "comparison.svg"
     fig.tight_layout()
     fig.savefig(path)
     fig.savefig(path.with_suffix(".png"), dpi=200)
@@ -177,7 +222,7 @@ def latex_table(summary: dict[str, Any], path: Path) -> Path:
         r" & Tokens \\",
         r"\midrule",
     ]
-    order = ["mscore", "kramabench", "medagentbench", "synthetic", "all"]
+    order = ["mscore", "kramabench", "medagentbench", "synthetic", "hidden-profile", "all"]
     for bench in order:
         for r in _rows(summary, bench):
             tok = "--" if r.get("tokens_mean") is None else f"{r['tokens_mean']:,.0f}"
@@ -208,5 +253,6 @@ def make_figures(summary: dict[str, Any], run_dir: str | Path) -> list[Path]:
     figures.mkdir(exist_ok=True)
     tables.mkdir(exist_ok=True)
     made = [convergence(summary, figures, plt), intelligibility(summary, figures, plt),
-            tokens(summary, figures, plt), latex_table(summary, tables / "groups.tex")]
+            tokens(summary, figures, plt), comparison(summary, figures, plt),
+            latex_table(summary, tables / "groups.tex")]
     return [p for p in made if p is not None]

@@ -1,0 +1,1 @@
+[{"name":"ablation-quick-ollama-qwen2.5-7b","provider":"ollama:qwen2.5:7b-instruct","benchmarks":["mscore","kramabench","medagentbench"],"trials":100,"created":"2026-11-24T22:45:52"}]

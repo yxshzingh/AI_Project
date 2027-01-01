@@ -76,3 +76,15 @@ def test_no_messages():
 def test_invalid_config():
     with pytest.raises(ValueError):
         ConsensusConfig(tau=0)
+
+
+def test_ratifying_the_same_answer_through_different_messages_is_one_group(options_board):
+    """Everyone accepted B; which message they happened to answer must not split the vote."""
+    board = flash(options_board)
+    board.commit(msg("a2", "REFUTE", "B", judgment=(True, False, False)))  # a second anchor
+    board.revise_context("a1", "B", "fine")
+    board.commit(msg("a1", "RATIFY", "B", judgment=(True, True, False)))
+    board.commit(msg("a2", "RATIFY", "B", judgment=(True, True, False)))
+    result = evaluate_consensus(board.get_messages(), AGENTS, EQUAL)
+    assert result.reached and result.supporters == ("a1", "a2", "a3")
+    assert result.anchor_id == board.get_messages()[3].message_id

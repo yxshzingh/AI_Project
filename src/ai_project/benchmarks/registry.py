@@ -21,6 +21,11 @@ def _synthetic(**kw: Any) -> Benchmark:
     return SyntheticBenchmark(**kw)
 
 
+def _hidden_profile(**kw: Any) -> Benchmark:
+    from ai_project.benchmarks.hidden_profile import HiddenProfileBenchmark
+    return HiddenProfileBenchmark(**kw)
+
+
 def _mscore(**kw: Any) -> Benchmark:
     from ai_project.benchmarks.mscore import MSCoReBenchmark
     return MSCoReBenchmark(**{"data_dir": data_dir("mscore"), **kw})
@@ -38,6 +43,7 @@ def _medagentbench(**kw: Any) -> Benchmark:
 
 _FACTORIES: dict[str, Callable[..., Benchmark]] = {
     "synthetic": _synthetic,
+    "hidden-profile": _hidden_profile,
     "mscore": _mscore,
     "kramabench": _kramabench,
     "medagentbench": _medagentbench,

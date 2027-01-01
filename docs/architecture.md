@@ -70,14 +70,14 @@ Blackboard's event log.
   score adds:
   - a pending intervention: +10
   - has not spoken yet: +3
-  - new messages since its last post: +2
+  - new messages since its last post (or at all, if it has not posted): +2
   - its latest tag is not RATIFY: +1
   - a role bias for the latest tag
 
   Ties go to registration order, so a replay selects the same agents.
 - **Consensus.** A RATIFY agrees with the message it answered. Following `in_reply_to` through
-  RATIFYs leads to an anchor. Consensus holds when the agents ratifying one anchor hold at least
-  τ of the voting weight (default 0.75) and there are at least two of them.
+  RATIFYs leads to an anchor. Anchors with the same prediction count as one position. Consensus holds
+  when the agents behind one position hold at least τ of the voting weight (default 0.75) and there are at least two of them.
 - **Deadlock** (within the current epoch, i.e. since the last applied intervention):
   - a REJECT;
   - three REFUTEs in a row;

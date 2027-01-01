@@ -29,6 +29,10 @@ from ai_project.session import Session
 logger = logging.getLogger(__name__)
 
 
+class TooManySessionsError(Exception):
+    """As many sessions are running as the server allows."""
+
+
 @dataclass
 class Subscriber:
     loop: asyncio.AbstractEventLoop
@@ -49,16 +53,29 @@ class LiveSession:
     _subscribers: list[Subscriber] = field(default_factory=list)
     _lock: threading.Lock = field(default_factory=threading.Lock)
     _thread: threading.Thread | None = None
+    _deadline: threading.Timer | None = None
 
-    def start(self) -> None:
+    def start(self, max_seconds: float | None = None) -> None:
+        """Run in a worker thread; stop it after ``max_seconds`` even if it is paused."""
         self.session.board.subscribe(self._on_board)
         self.session.listener = self._on_cf
         self.state = "running"
         self.started_at = time.time()
         self._thread = threading.Thread(target=self._run, daemon=True, name=f"session-{self.id}")
         self._thread.start()
+        if max_seconds:
+            self._deadline = threading.Timer(max_seconds, self.session.control.stop)
+            self._deadline.daemon = True
+            self._deadline.start()
 
     def _run(self) -> None:
+        try:
+            self._run_session()
+        finally:
+            if self._deadline is not None:
+                self._deadline.cancel()
+
+    def _run_session(self) -> None:
         try:
             result = self.session.run().to_dict()
         except Exception as exc:  # surface the crash to the UI instead of a silent thread death
@@ -152,18 +169,33 @@ class LiveSession:
 
 
 class SessionManager:
-    def __init__(self, max_sessions: int = 50) -> None:
+    """
+    Args:
+        max_sessions: Finished sessions are dropped from memory beyond this (their logs stay)
+        max_running: Sessions running at once
+        max_seconds: How long one session may run
+    """
+
+    def __init__(self, max_sessions: int = 50, max_running: int = 8,
+                 max_seconds: float | None = None) -> None:
         self.max_sessions = max_sessions
+        self.max_running = max_running
+        self.max_seconds = max_seconds
         self._sessions: dict[str, LiveSession] = {}
         self._lock = threading.Lock()
 
-    def add(self, live: LiveSession) -> LiveSession:
+    def start(self, live: LiveSession) -> LiveSession:
         with self._lock:
+            running = sum(1 for s in self._sessions.values() if s.state in ("created", "running"))
+            if running >= self.max_running:
+                raise TooManySessionsError(
+                    f"{running} sessions are already running. Stop one or wait for it to finish")
             if len(self._sessions) >= self.max_sessions:
                 finished = [s for s in self._sessions.values() if s.state != "running"]
                 for old in sorted(finished, key=lambda s: s.started_at)[: len(finished) // 2 + 1]:
                     del self._sessions[old.id]
             self._sessions[live.id] = live
+        live.start(self.max_seconds)
         return live
 
     def get(self, session_id: str) -> LiveSession:

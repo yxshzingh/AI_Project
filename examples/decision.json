@@ -1,0 +1,9 @@
+{
+  "question": "Which laptop should we buy for the new design team?",
+  "options": ["Aero 14", "Forge 16", "Slate 15"],
+  "evidence": {
+    "analyst": {"scores": {"Aero 14": 0.9, "Forge 16": 0.75, "Slate 15": 0.6}},
+    "critic": {"objections": {"Aero 14": "its screen shows only 70% of the colours print work needs"}},
+    "specialist": {"objections": {"Slate 15": "our 3D software does not run on its graphics chip"}}
+  }
+}

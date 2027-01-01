@@ -81,8 +81,16 @@ class Judgment:
         )
 
 
-def expected_tag(j: int, judgment: Judgment | None, reject_after: int) -> PXPTag:
-    """The tag Algorithm 1 assigns to message number ``j`` (1-based)."""
+def expected_tag(j: int, judgment: Judgment | None, reject_after: int,
+                 adopts: bool = False) -> PXPTag:
+    """
+    The tag for message number ``j`` (1-based).
+
+    This is Algorithm 1 with one addition. The judgments compare the peer's message with the
+    sender's *previous* position, so an agent that has just been persuaded, and now gives the
+    peer's answer, would be tagged REJECT and end the session. ``adopts`` marks that case (the
+    sender moves to the prediction it is answering): it is a REVISE.
+    """
     if j == 1:
         return PXPTag.INIT
     if judgment is None:
@@ -96,6 +104,8 @@ def expected_tag(j: int, judgment: Judgment | None, reject_after: int) -> PXPTag
         return PXPTag.RATIFY
     if match or agree:
         return PXPTag.REVISE if changed else PXPTag.REFUTE
+    if adopts and changed:
+        return PXPTag.REVISE
     if j > reject_after:
         return PXPTag.REJECT
     return PXPTag.REVISE if changed else PXPTag.REFUTE

@@ -4,7 +4,8 @@ HTTP and WebSocket API for the web UI.
     GET  /api/health
     GET  /api/catalog                         benchmarks and their tasks
     GET  /api/providers                       model providers reachable right now
-    POST /api/sessions                        start a live session
+    POST /api/sessions                        start a live session on a benchmark task, or on a
+                                              decision the person typed in (``custom``)
     GET  /api/sessions                        live sessions, then stored ones
     GET  /api/sessions/{id}                   summary (live or stored)
     GET  /api/sessions/{id}/events?since=N    board events after seq N
@@ -16,24 +17,26 @@ HTTP and WebSocket API for the web UI.
 
 Every session's events are also written to ``<runs>/sessions/<id>/events.jsonl``,
 so finished sessions can be reopened after a restart. If ``web/dist`` exists
-it is served at ``/``.
+it is served at ``/``. ``security.py`` says who may call any of this.
 """
 
 import asyncio
 import contextlib
 import json
 import os
+from collections.abc import Collection
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any
 
-from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, HTTPException, Query, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from ai_project.agents import build_team
 from ai_project.benchmarks import registry
+from ai_project.benchmarks.custom import CustomDecision, custom_task
 from ai_project.blackboard import Blackboard, JsonStore, StoreError
 from ai_project.counterfactual import CounterfactualConfig
 from ai_project.llm import prompts
@@ -41,17 +44,32 @@ from ai_project.llm.base import LLMProvider, LLMProviderError
 from ai_project.llm.factory import make_provider
 from ai_project.llm.providers.http import get_json
 from ai_project.scheduler import SchedulerConfig
-from ai_project.server.sessions import LiveSession, SessionManager
+from ai_project.server.security import Guard, RateLimiter
+from ai_project.server.sessions import LiveSession, SessionManager, TooManySessionsError
 from ai_project.session import Session, SessionConfig
 
 
+class Notes(BaseModel):
+    """What one agent privately knows about a custom decision."""
+
+    scores: dict[str, Annotated[float, Field(ge=0, le=1)]] = Field(default_factory=dict)
+    objections: dict[str, str] = Field(default_factory=dict)
+
+
+class CustomInput(BaseModel):
+    question: str
+    options: list[str]
+    evidence: dict[str, Notes] = Field(default_factory=dict)
+
+
 class StartSession(BaseModel):
+    custom: CustomInput | None = None  # replaces benchmark and task_id
     benchmark: str = "synthetic"
     task_id: str = "architecture"
     provider: str = "mock"
     cf_agents: list[str] = Field(default_factory=list)
     pace: float = Field(0.6, ge=0, le=10)
-    max_messages: int = Field(12, ge=1, le=100)
+    max_messages: int = Field(12, ge=1, le=40)
     reject_after: int = Field(3, ge=1, le=50)
     max_concurrent_agents: int = Field(1, ge=1, le=8)
     apply: str = Field("both", pattern="^(prompt|weight|both)$")
@@ -89,15 +107,41 @@ def _pooled_name(summary: dict[str, Any]) -> str:
 
 def create_app(runs_dir: str | Path = "runs", catalog_size: int = 20,
                web_dir: str | Path | None = None,
-               experiments_root: str | Path | None = None) -> FastAPI:
-    app = FastAPI(title="Blackboard PXP", version="0.2.0")
+               experiments_root: str | Path | None = None, token: str | None = None,
+               allowed_hosts: Collection[str] | None = None,
+               extra_providers: Collection[str] = (), sessions_per_minute: int = 30,
+               max_running: int = 8, max_minutes: float = 60) -> FastAPI:
+    """
+    Args:
+        runs_dir: Session logs and the response cache
+        catalog_size: Tasks listed per benchmark
+        web_dir: The built web UI (default: ``web/dist``)
+        experiments_root: Where the experiment runs are
+        token: Access token every request must carry (None: none)
+        allowed_hosts: Host names the server answers to (None: any)
+        extra_providers: Model specs to offer besides the ones found on this machine. A request
+            may only name an offered provider, never an address of its own: otherwise a caller
+            could make the server send requests, and ``OPENAI_API_KEY``, wherever they like.
+        sessions_per_minute: New sessions per client address (0: no limit)
+        max_running: Sessions running at once
+        max_minutes: A session still running after this is stopped
+    """
+    app = FastAPI(title="Blackboard PXP", version="0.3.0")
+    app.add_middleware(Guard, token=token, allowed_hosts=allowed_hosts)
+    limiter = RateLimiter(sessions_per_minute)
     runs = Path(runs_dir)
     store = JsonStore(runs / "sessions", fsync=False)
-    manager = SessionManager()
+    manager = SessionManager(max_running=max_running, max_seconds=max_minutes * 60)
     providers: dict[str, LLMProvider] = {}
     cache_path = runs / "cache" / "llm.sqlite"
 
+    def offered() -> list[dict[str, Any]]:
+        return _model_providers() + [{"spec": s, "label": s.partition("@")[0]}
+                                     for s in extra_providers]
+
     def provider_for(spec: str) -> LLMProvider:
+        if spec != "mock" and spec not in {p["spec"] for p in offered()}:
+            raise ValueError(f"Model '{spec}' is not offered by this server")
         if spec not in providers:
             providers[spec] = make_provider(spec, cache=None if spec == "mock" else cache_path)
         return providers[spec]
@@ -132,15 +176,24 @@ def create_app(runs_dir: str | Path = "runs", catalog_size: int = 20,
 
     @app.get("/api/providers")
     def list_providers() -> list[dict[str, Any]]:
-        return _model_providers()
+        return offered()
 
     @app.post("/api/sessions", status_code=201)
-    def start_session(body: StartSession) -> dict[str, Any]:
+    def start_session(body: StartSession, request: Request) -> dict[str, Any]:
+        if not limiter.allow(request.client.host if request.client else "?"):
+            raise HTTPException(429, "Too many new sessions. Wait a minute and try again")
         try:
-            bench = registry.get_benchmark(body.benchmark)
-            task = bench.get(body.task_id)
-        except KeyError as exc:
+            if body.custom is not None:
+                task = custom_task(body.custom.question, body.custom.options,
+                                   {r: n.model_dump() for r, n in body.custom.evidence.items()})
+                bench = CustomDecision(task)
+            else:
+                bench = registry.get_benchmark(body.benchmark)
+                task = bench.get(body.task_id)
+        except (KeyError, FileNotFoundError) as exc:
             raise HTTPException(404, str(exc)) from exc
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc
         try:
             provider = provider_for(body.provider)
         except ValueError as exc:
@@ -160,12 +213,15 @@ def create_app(runs_dir: str | Path = "runs", catalog_size: int = 20,
         if body.start_paused:
             session.control.pause()
         live = LiveSession(session, meta={
-            "benchmark": body.benchmark, "task_id": task.task_id, "question": task.question,
+            "benchmark": task.benchmark, "task_id": task.task_id, "question": task.question,
             "options": list(task.options), "provider": body.provider,
             "agents": [a.agent_id for a in team], "cf_agents": list(session.cf_agents),
             "config": config.to_dict(),
         }, id=session.board.session_id)
-        manager.add(live).start()
+        try:
+            manager.start(live)
+        except TooManySessionsError as exc:
+            raise HTTPException(429, str(exc)) from exc
         return live.summary()
 
     @app.get("/api/sessions")
@@ -237,6 +293,7 @@ def create_app(runs_dir: str | Path = "runs", catalog_size: int = 20,
                 summary = json.loads(path.read_text(encoding="utf-8"))
                 config = (summary.get("meta") or {}).get("config", {})
                 out.append({"name": path.parent.name, "provider": config.get("provider", "?"),
+                            "benchmarks": [b["name"] for b in config.get("benchmarks", [])],
                             "trials": sum(r["trials"] for r in summary["groups"]
                                           if r["benchmark"] == _pooled_name(summary)),
                             "created": (summary.get("meta") or {}).get("started", "")})

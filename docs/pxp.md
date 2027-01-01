@@ -36,6 +36,12 @@ changed            = not MATCH(y, y'') or not AGREE(e, e'')
 | > k | no | no | `REJECT` |
 | ≤ k | no | no | `REVISE` if changed, else `REFUTE` |
 
+**One addition.** The judgments compare the peer's message with the sender's *previous* position.
+Taken literally, an agent that has just been persuaded, and now gives the peer's answer, sends a
+`REJECT` and ends the session. With three agents and real models this happened often: all three
+held the same answer and the board still deadlocked. So with listed options, a message that moves
+the sender to the answer it is replying to is a `REVISE`.
+
 `k` (`reject_after`, default 3) is the message number after which `REJECT` may be sent. The
 spec lists four tags; the paper also has `INIT` for the opening message, and we keep it.
 
@@ -91,8 +97,9 @@ These are our choices. The papers do not cover them.
   - **Budget:** `max_messages` (default 12).
 - **Agreement chains and weights.** A RATIFY agrees with the message it answered
   (`in_reply_to`). If that message is itself a RATIFY, the agreement follows the chain back to
-  the first non-RATIFY message, the *anchor*. Consensus holds when the weighted share of
-  agents ratifying the same anchor reaches τ (default 0.75), with at least two supporters. With
+  the first non-RATIFY message, the *anchor*. Anchors with the same prediction count as one
+  position: everyone in it has accepted that answer and a teammate's reasons for it. Consensus
+  holds when the weighted share of agents behind one position reaches τ (default 0.75), with at least two supporters. With
   equal weights and three agents, that means unanimity.
 - **Context revision.** After a counterfactual intervention, the agent's previous position
   becomes the alternative it found. This is recorded as a `context_revision` event, not as a

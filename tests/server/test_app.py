@@ -148,8 +148,35 @@ def test_experiment_endpoints(tmp_path):
     with TestClient(app) as c:
         listed = c.get("/api/experiments").json()
         assert listed == [{"name": "mini", "provider": "mock", "trials": 12,
+                           "benchmarks": ["synthetic"],
                            "created": listed[0]["created"]}]
         detail = c.get("/api/experiments/mini").json()
         assert {r["group"] for r in detail["groups"]} == {"cf0", "cf100"}
         assert c.get("/api/experiments/nope").status_code == 404
         assert c.get("/api/experiments/..%2F..%2Fetc").status_code == 404
+
+
+CUSTOM = {
+    "question": "Which laptop?", "options": ["Aero", "Forge"],
+    "evidence": {"analyst": {"scores": {"Aero": 0.9, "Forge": 0.7}},
+                 "critic": {"objections": {"Aero": "the screen is too small"}}},
+}
+
+
+def test_custom_decision_runs(client):
+    session_id = start(client, custom=CUSTOM, provider="mock")
+    summary = wait_finished(client, session_id)
+    assert summary["benchmark"] == "custom" and summary["question"] == "Which laptop?"
+    assert summary["result"]["final_prediction"] == "Forge"
+    assert summary["result"]["score"]["correct"]
+
+
+@pytest.mark.parametrize(("change", "code"), [
+    ({"options": ["Aero"]}, 400),
+    ({"question": ""}, 400),
+    ({"evidence": {"critic": {"objections": {"Nope": "x"}}}}, 400),
+    ({"evidence": {"analyst": {"scores": {"Aero": 7}}}}, 422),
+])
+def test_custom_decision_is_validated(client, change, code):
+    body = {"pace": 0, "custom": {**CUSTOM, **change}}
+    assert client.post("/api/sessions", json=body).status_code == code

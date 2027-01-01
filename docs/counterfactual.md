@@ -65,10 +65,10 @@ At the deadlock the analyst (counterfactual-capable) tries two branches:
 
 | Branch | Replaces | Candidate | Sandbox ends | Credit |
 |---|---|---|---|---|
-| 1 | #4 REJECT A | REJECT B | DEADLOCK (the rule forces REJECT at #4) | 0.00 |
+| 1 | #4 REJECT A | REVISE B | CONSENSUS on B | +0.67 |
 | 2 | #1 INIT A | INIT B | CONSENSUS on B | +0.67 |
 
-Branch 2 is applied. The analyst's lesson goes into its prompt, its position becomes B, and its
+Both would have worked. Branch 1 is applied, because it changes less of the history. The analyst's lesson goes into its prompt, its position becomes B, and its
 weight drops from 1.00 to 0.67. The live board resumes:
 
 | # | Agent | Tag | Prediction |
@@ -84,6 +84,14 @@ bb run --cf analyst      # or open the UI and run the default session
 
 When only the critic or the specialist is capable, no candidate earns credit and the session
 stays deadlocked. Which agent can reflect matters, and the ablation measures exactly that.
+
+## What credit does not measure
+
+Credit is how much closer a replay brings the team to *agreement*. It does not know whether the
+answer they agree on is right. With scripted agents the two go together, because a scripted agent
+never accepts an option its own evidence rules out. A language model sometimes does, and then a
+replay that talks everyone into a wrong answer earns full credit. See the results in
+[experiments.md](experiments.md).
 
 ## Settings (`CounterfactualConfig`)
 

@@ -14,7 +14,7 @@ machine and model build.
 ## 1. Install and check
 
 ```bash
-git clone https://github.com/Naitik-Gupta96/AI_Project.git && cd AI_Project
+git clone https://github.com/yxshzingh/AI_Project.git && cd AI_Project
 python3 -m venv .venv && source .venv/bin/activate       # Windows: .venv\Scripts\activate
 pip install -e ".[dev,bench,plots]"
 python -m pytest && ruff check src tests scripts

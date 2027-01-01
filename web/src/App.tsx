@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { api } from "./api";
+import { DEMO } from "./demo";
 import { Analytics } from "./components/Analytics";
+import { DemoHome } from "./components/DemoHome";
 import { NewSession } from "./components/NewSession";
 import { SessionView } from "./components/SessionView";
 import type { SessionSummary } from "./types";
@@ -58,7 +60,7 @@ export function App() {
         <div className="brand">
           <Mark />
           <h1>Blackboard</h1>
-          <span>PXP agents with counterfactual replay</span>
+          <span className="tagline">PXP agents with counterfactual replay</span>
         </div>
         <nav className="tabs" role="tablist">
           <button className="tab" role="tab" aria-selected={view === "session"} onClick={() => go("session")}>
@@ -72,7 +74,7 @@ export function App() {
         {view === "session" && sessions.length > 0 && (
           <select aria-label="Open a session" value={session ?? ""} onFocus={refresh}
                   onChange={(e) => go("session", e.target.value || null)} style={{ maxWidth: 300 }}>
-            <option value="">New session</option>
+            <option value="">{DEMO ? "All recordings" : "New session"}</option>
             {sessions.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.id} · {(s.status ?? s.state).toString().toLowerCase()}
@@ -90,6 +92,8 @@ export function App() {
           <Analytics />
         ) : session ? (
           <SessionView sessionId={session} onNew={() => go("session", null)} />
+        ) : DEMO ? (
+          <DemoHome onOpen={(id) => go("session", id)} />
         ) : (
           <NewSession onStarted={(id) => go("session", id)} />
         )}

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, useSessionStream } from "../api";
+import { DEMO } from "../demo";
 import { foldState, interventions, latestActivation, messages, objectionStreak, storySteps } from "../board";
 import { ActivationQueue, AgentStrip } from "./AgentPanel";
 import { StatusBadge, TagLegend, WarningIcon } from "./Badges";
@@ -86,7 +87,7 @@ export function SessionView({ sessionId, onNew }: { sessionId: string; onNew: ()
           </div>
         </div>
         <div className="controls">
-          {running && (
+          {running && !DEMO && (
             <>
               {paused
                 ? <button className="btn" onClick={() => control("resume")}>Resume</button>
@@ -95,7 +96,7 @@ export function SessionView({ sessionId, onNew }: { sessionId: string; onNew: ()
               <button className="btn" onClick={() => control("stop")}>Stop</button>
             </>
           )}
-          <button className="btn" onClick={onNew}>New session</button>
+          <button className="btn" onClick={onNew}>{DEMO ? "All recordings" : "New session"}</button>
         </div>
       </div>
 
@@ -146,7 +147,9 @@ function Outcome({ result }: { result: NonNullable<ReturnType<typeof useSessionS
     <>
       <span>
         answer <span className="mono" style={{ color: "var(--ink)" }}>{result.final_prediction ?? "none"}</span>
-        {result.score && <> ({result.score.correct ? "correct" : "not correct"})</>}
+        {result.score && <> ({"best" in result.score.detail
+          ? result.score.correct ? "the best option on everyone's notes together" : "not the best option on everyone's notes together"
+          : result.score.correct ? "correct" : "not correct"})</>}
       </span>
       <span>
         intelligibility {result.intelligibility.session}{after ? `, ${after} after the fix` : ""}

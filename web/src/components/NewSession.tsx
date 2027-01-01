@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../api";
+import { AGENTS, EXAMPLE, problem, toRequest } from "../decision";
 import type { Catalog, Evidence, ProviderOption } from "../types";
 import { TagLabel } from "./Badges";
+import { DecisionForm } from "./DecisionForm";
 
 const TAG_GUIDE: [string, string][] = [
   ["INIT", "the opening message: a prediction and its explanation"],
@@ -15,6 +17,8 @@ const TAG_GUIDE: [string, string][] = [
 export function NewSession({ onStarted }: { onStarted: (id: string) => void }) {
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [providers, setProviders] = useState<ProviderOption[]>([{ spec: "mock", label: "Deterministic mock (rules, no model)" }]);
+  const [mode, setMode] = useState<"example" | "own">("example");
+  const [draft, setDraft] = useState(EXAMPLE);
   const [benchmark, setBenchmark] = useState("synthetic");
   const [taskId, setTaskId] = useState("architecture");
   const [provider, setProvider] = useState("mock");
@@ -31,21 +35,22 @@ export function NewSession({ onStarted }: { onStarted: (id: string) => void }) {
 
   const bench = catalog?.benchmarks.find((b) => b.name === benchmark);
   const task = useMemo(() => bench?.tasks.find((t) => t.task_id === taskId) ?? bench?.tasks[0], [bench, taskId]);
-  const roles = task?.roles ?? [];
+  const roles: readonly string[] = mode === "own" ? AGENTS : task?.roles ?? [];
   const toggle = (r: string) => setCf((c) => (c.includes(r) ? c.filter((x) => x !== r) : [...c, r]));
 
   async function start() {
-    if (!task) return;
+    const wrong = mode === "own" ? problem(draft) : null;
+    setError(wrong);
+    if (wrong || (mode === "example" && !task)) return;
     setBusy(true);
-    setError(null);
     try {
       const s = await api.start({
-        benchmark, task_id: task.task_id, provider, cf_agents: cf.filter((a) => roles.includes(a)),
+        ...(mode === "own" ? { custom: toRequest(draft) } : { benchmark, task_id: task!.task_id }), provider, cf_agents: cf.filter((a) => roles.includes(a)),
         pace, start_paused: paused,
       });
       onStarted(s.id);
     } catch (e) {
-      setError(String(e));
+      setError(e instanceof Error ? e.message : String(e));
     } finally {
       setBusy(false);
     }
@@ -64,7 +69,12 @@ export function NewSession({ onStarted }: { onStarted: (id: string) => void }) {
 
       <section className="panel">
         <div className="panel-body" style={{ display: "grid", gap: 18, paddingTop: 16 }}>
+          <div className="seg" aria-label="What to decide" style={{ justifySelf: "start" }}>
+            <button aria-pressed={mode === "example"} onClick={() => setMode("example")}>Example task</button>
+            <button aria-pressed={mode === "own"} onClick={() => setMode("own")}>Your own decision</button>
+          </div>
           <div className="form-row">
+            {mode === "example" && <>
             <label className="field">
               Benchmark
               <select value={benchmark} onChange={(e) => { setBenchmark(e.target.value); setTaskId(""); }}>
@@ -83,6 +93,7 @@ export function NewSession({ onStarted }: { onStarted: (id: string) => void }) {
                 ))}
               </select>
             </label>
+            </>}
             <label className="field">
               Model
               <select value={provider} onChange={(e) => setProvider(e.target.value)}>
@@ -103,10 +114,18 @@ export function NewSession({ onStarted }: { onStarted: (id: string) => void }) {
               </label>
             </div>
             <span className="spacer" />
-            <button className="btn primary" onClick={start} disabled={busy || !task}>Run session</button>
+            <button className="btn primary" onClick={start} disabled={busy || (mode === "example" && !task)}>Run session</button>
           </div>
 
-          {task && (
+          {error && <div className="alert" role="alert">{error}</div>}
+          {mode === "own" && <DecisionForm draft={draft} onChange={setDraft} cf={cf} onToggleCf={toggle} />}
+          {mode === "own" && provider === "mock" && (
+            <p className="muted">
+              The scripted agents follow fixed rules about your ratings and reasons. Pick a language model, if one is
+              running on this machine, to have them argue in their own words.
+            </p>
+          )}
+          {mode === "example" && task && (
             <div className="task-card">
               <div className="q">{task.question}</div>
               {task.options.length > 0 && (
@@ -115,7 +134,7 @@ export function NewSession({ onStarted }: { onStarted: (id: string) => void }) {
             </div>
           )}
 
-          {roles.length > 0 && (
+          {mode === "example" && roles.length > 0 && (
             <div style={{ display: "grid", gap: 8 }}>
               <h3>The team <span className="muted" style={{ fontWeight: 400 }}>· click an agent to make it counterfactual-capable</span></h3>
               <div className="roles">
@@ -132,7 +151,6 @@ export function NewSession({ onStarted }: { onStarted: (id: string) => void }) {
               </div>
             </div>
           )}
-          {error && <div className="alert">{error}</div>}
         </div>
       </section>
 

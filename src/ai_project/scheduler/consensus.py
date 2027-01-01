@@ -4,13 +4,15 @@ Weighted consensus.
 A RATIFY agrees with the peer message it answered (``in_reply_to``). If that
 message is itself a RATIFY, the agreement carries on to what it answered, and
 so on, until a non-RATIFY message: the *anchor*, whose prediction is what the
-chain agrees on. In the paper's two-agent protocol a session stops when both
+chain agrees on. Anchors with the same prediction count as one position: everyone in
+the group has accepted that answer and a teammate's reasons for it, even if they replied to
+different messages. In the paper's two-agent protocol a session stops when both
 agents' latest tags are RATIFY; with n agents and voting weights:
 
-    supporters(a) = agents whose latest message is a RATIFY with anchor a
-    share(a)      = sum of supporters' weights / sum of all agents' weights
+    supporters(p) = agents whose latest message is a RATIFY with an anchor predicting p
+    share(p)      = sum of supporters' weights / sum of all agents' weights
 
-Consensus holds for the anchor with the largest share when that share is at
+Consensus holds for the prediction with the largest share when that share is at
 least ``tau`` and at least ``min_supporters`` agents support it. The largest
 share is also reported as ``proximity`` (1.0 at consensus), which the
 counterfactual layer uses as its measure of how close a board is to agreement.
@@ -95,20 +97,25 @@ def evaluate_consensus(
     for m in messages:
         latest[m.agent_id] = m
 
-    groups: dict[str, list[str]] = {}
+    groups: dict[str, list[str]] = {}  # prediction -> supporters
+    anchors: dict[str, MessageRecord] = {}  # prediction -> the latest anchor proposing it
     for agent in agent_ids:
         m = latest.get(agent)
         if m is not None and m.tag == RATIFY:
-            groups.setdefault(anchor_of(m, by_id).message_id, []).append(agent)
+            anchor = anchor_of(m, by_id)
+            groups.setdefault(anchor.prediction, []).append(agent)
+            current = anchors.get(anchor.prediction)
+            if current is None or anchor.iteration > current.iteration:
+                anchors[anchor.prediction] = anchor
     if not groups:
         return ConsensusResult(False, None, None, (), 0.0, "No agent's latest message is RATIFY")
 
     def group_key(item: tuple[str, list[str]]) -> tuple[float, int]:
-        anchor_id, members = item
-        return (sum(weights.get(a, 1.0) for a in members), by_id[anchor_id].iteration)
+        prediction, members = item
+        return (sum(weights.get(a, 1.0) for a in members), anchors[prediction].iteration)
 
-    anchor_id, members = max(groups.items(), key=group_key)
-    anchor = by_id[anchor_id]
+    prediction, members = max(groups.items(), key=group_key)
+    anchor = anchors[prediction]
     share = sum(weights.get(a, 1.0) for a in members) / total
     supporters = tuple(members)
     reached = share >= config.tau - 1e-9 and len(supporters) >= config.min_supporters
@@ -120,4 +127,4 @@ def evaluate_consensus(
                   f"weighted share {share:.2f} < {config.tau:.2f}"
                   if share < config.tau - 1e-9 else
                   f"Only {len(supporters)} supporter(s); {config.min_supporters} required")
-    return ConsensusResult(reached, anchor.prediction, anchor_id, supporters, share, reason)
+    return ConsensusResult(reached, anchor.prediction, anchor.message_id, supporters, share, reason)

@@ -150,3 +150,17 @@ def test_tool_schema_allows_a_tool_call():
     assert "anyOf" not in provider.requests[1].json_schema  # no tool calls left
     assert "echoed" in provider.requests[1].prompt
     assert draft.tool_calls[0]["result"] == "echoed"
+
+
+def test_models_reason_before_they_answer():
+    """Constrained decoding writes the fields in schema order. Asked for the answer first, a small
+    model commits to one and then defends it, so the explanation has to come first."""
+    from ai_project.llm import prompts
+
+    for name in ("turn", "reflection"):
+        schema = prompts.output_schema(name, ("A", "B"), replying=True)
+        item = schema["properties"]["candidates"]["items"] if name == "reflection" else schema
+        assert list(item["properties"])[:2] == ["explanation", "prediction"]
+    for name in ("act.md", "reflect.md"):
+        text = prompts.template(name).template
+        assert text.index('"explanation": "..."') < text.index('"prediction": "..."')

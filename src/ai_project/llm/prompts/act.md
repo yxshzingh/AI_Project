@@ -18,13 +18,13 @@ Your previous position:
 $own
 $tool_block
 ## Your turn
-Decide your current answer (prediction) and explain it in 2-4 sentences grounded in your evidence
-and the board. Then give these judgments:
+Reason in 2-4 sentences grounded in your evidence and the board (explanation), then give the answer
+that reasoning leads to (prediction). Then give these judgments:
 $judgments
 
 $tag_rule
 $feedback
 ## Output
 Return one JSON object and nothing else:
-{"prediction": "...", "explanation": "...", "confidence": <0..1>,
+{"explanation": "...", "prediction": "...", "confidence": <0..1>,
  "explanation_agrees": true|false|null, "prediction_matches": true|false|null, "changed": true|false|null}

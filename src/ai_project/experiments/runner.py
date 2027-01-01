@@ -25,7 +25,7 @@ import tomllib
 import traceback
 from collections.abc import Callable, Sequence
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -35,6 +35,13 @@ from ai_project.benchmarks import registry
 from ai_project.benchmarks.base import Benchmark, Task
 from ai_project.blackboard import JsonStore
 from ai_project.counterfactual import CounterfactualConfig
+from ai_project.experiments.baselines import (
+    BASELINE_NAMES,
+    BASELINES,
+    NEVER_DEADLOCK,
+    TALK,
+    run_baseline,
+)
 from ai_project.llm import prompts
 from ai_project.llm.base import LLMProvider
 from ai_project.llm.factory import make_provider
@@ -55,12 +62,19 @@ class ExperimentConfig:
     provider: str
     benchmarks: tuple[BenchmarkSpec, ...]
     fractions: tuple[float, ...] = (0.0, 1 / 3, 2 / 3, 1.0)
+    baselines: tuple[str, ...] = ()
     seed: int = 0
     workers: int = 8
     max_in_flight: int = 16
     cache: bool = True
     keep_sessions: bool = True
     session: dict[str, Any] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        unknown = set(self.baselines) - set(BASELINE_NAMES)
+        if unknown:
+            raise ValueError(f"Unknown baselines {sorted(unknown)}. "
+                             f"Known: {sorted(BASELINE_NAMES)}")
 
     @classmethod
     def load(cls, path: str | Path) -> "ExperimentConfig":
@@ -72,6 +86,7 @@ class ExperimentConfig:
             benchmarks=tuple(BenchmarkSpec(b["name"], int(b["n"]), dict(b.get("options", {})))
                              for b in raw["benchmarks"]),
             fractions=tuple(raw.get("groups", {}).get("fractions", (0.0, 1 / 3, 2 / 3, 1.0))),
+            baselines=tuple(raw.get("groups", {}).get("baselines", ())),
             seed=int(raw.get("seed", 0)),
             workers=int(raw.get("workers", 8)),
             max_in_flight=int(raw.get("max_in_flight", 16)),
@@ -100,7 +115,8 @@ class ExperimentConfig:
     def to_dict(self) -> dict[str, Any]:
         return {
             "name": self.name, "provider": self.provider, "seed": self.seed,
-            "fractions": list(self.fractions), "workers": self.workers,
+            "fractions": list(self.fractions), "baselines": list(self.baselines),
+            "workers": self.workers,
             "max_in_flight": self.max_in_flight, "cache": self.cache,
             "benchmarks": [{"name": b.name, "n": b.n, "options": b.options}
                            for b in self.benchmarks],
@@ -123,7 +139,7 @@ def capable_agents(roles: Sequence[str], fraction: float, index: int) -> tuple[s
 @dataclass(frozen=True)
 class Trial:
     group: str
-    fraction: float
+    fraction: float | None  # None for a baseline
     benchmark: str
     task: Task
     index: int
@@ -137,10 +153,24 @@ def plan(config: ExperimentConfig, benchmarks: dict[str, Benchmark]) -> list[Tri
     trials = []
     for spec in config.benchmarks:
         tasks = benchmarks[spec.name].load(spec.n, seed=config.seed)
+        for name in config.baselines:
+            trials += [Trial(name, None, spec.name, t, i) for i, t in enumerate(tasks)]
         for fraction in config.fractions:
             for index, task in enumerate(tasks):
                 trials.append(Trial(group_label(fraction), fraction, spec.name, task, index))
     return trials
+
+
+def _identity(trial: Trial) -> dict[str, Any]:
+    return {
+        "trial_id": trial.trial_id,
+        "group": trial.group,
+        "cf_fraction": None if trial.fraction is None else round(trial.fraction, 4),
+        "benchmark": trial.benchmark,
+        "task_id": trial.task.task_id,
+        "domain": trial.task.domain,
+        "task_meta": {k: v for k, v in trial.task.metadata.items() if k != "case"},
+    }
 
 
 def record(trial: Trial, result: SessionResult) -> dict[str, Any]:
@@ -148,14 +178,8 @@ def record(trial: Trial, result: SessionResult) -> dict[str, Any]:
     data = result.to_dict()
     interventions = data["interventions"]
     return {
-        "trial_id": trial.trial_id,
-        "group": trial.group,
-        "cf_fraction": round(trial.fraction, 4),
+        **_identity(trial),
         "cf_agents": data["cf_agents"],
-        "benchmark": trial.benchmark,
-        "task_id": trial.task.task_id,
-        "domain": trial.task.domain,
-        "task_meta": {k: v for k, v in trial.task.metadata.items() if k != "case"},
         "session_id": data["session_id"],
         "status": data["status"],
         "consensus": data["consensus"],
@@ -250,8 +274,17 @@ class ExperimentRunner:
 
     def run_trial(self, trial: Trial) -> dict[str, Any]:
         bench = self.benchmarks[trial.benchmark]
+        if trial.group in BASELINES:
+            try:
+                return {**_identity(trial), "session_id": None,
+                        **run_baseline(trial.group, trial.task, self.provider, bench)}
+            except Exception as exc:
+                return _crash(trial, (), exc)
         roles = [r.role for r in prompts.roles(trial.task.domain)]
-        cf = capable_agents(roles, trial.fraction, trial.index)
+        cf = () if trial.fraction is None else capable_agents(roles, trial.fraction, trial.index)
+        config = self.config.session_config()
+        if trial.group == TALK:
+            config = replace(config, scheduler=replace(config.scheduler, deadlock=NEVER_DEADLOCK))
         if self.store is not None:
             # A trial that runs again (after --restart, or one cut off by an interruption) starts
             # a fresh log; appending would replay both sessions as one.
@@ -260,15 +293,11 @@ class ExperimentRunner:
             tools = registry.tool_factory(bench)
             team = build_team(trial.task, self.provider, tools=tools,
                               max_tool_calls=int(self.config.session.get("max_tool_calls", 4)))
-            session = Session(trial.task, team, cf, self.config.session_config(), store=self.store,
+            session = Session(trial.task, team, cf, config, store=self.store,
                               session_id=_safe(trial.trial_id), benchmark=bench)
             return record(trial, session.run())
         except Exception as exc:  # one broken trial must not stop a 2,000-trial run
-            return {"trial_id": trial.trial_id, "group": trial.group, "failed": True,
-                    "cf_fraction": round(trial.fraction, 4), "cf_agents": list(cf),
-                    "benchmark": trial.benchmark, "task_id": trial.task.task_id,
-                    "error": f"{type(exc).__name__}: {exc}",
-                    "traceback": traceback.format_exc(limit=5)}
+            return _crash(trial, cf, exc)
 
     def _write_meta(self, total: int) -> None:
         meta = {
@@ -281,6 +310,11 @@ class ExperimentRunner:
         }
         with open(self.out / "meta.json", "w", encoding="utf-8") as f:
             json.dump(meta, f, indent=2)
+
+
+def _crash(trial: Trial, cf: Sequence[str], exc: Exception) -> dict[str, Any]:
+    return {**_identity(trial), "failed": True, "cf_agents": list(cf),
+            "error": f"{type(exc).__name__}: {exc}", "traceback": traceback.format_exc(limit=5)}
 
 
 def _safe(trial_id: str) -> str:

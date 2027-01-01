@@ -54,7 +54,10 @@ def test_analyst_intervention_breaks_the_deadlock(demo_task, mock_team):
     result = CounterfactualResolver().intervene(board, team, ["analyst"])
 
     assert result.applied and result.agent_id == "analyst"
-    assert result.branch.target.iteration == 1  # the INIT
+    # both its INIT and its REJECT could have been B; the smaller change to history wins the tie
+    assert [b.target.iteration for b in result.branches] == [4, 1]
+    assert all(b.credit == pytest.approx(2 / 3) for b in result.branches)
+    assert result.branch.target.iteration == 4
     assert result.branch.candidate.message.prediction == "Option B"
     assert result.branch.result.status == "CONSENSUS"
     assert result.proximity_before == pytest.approx(1 / 3)
